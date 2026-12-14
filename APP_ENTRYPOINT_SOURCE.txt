@@ -1,0 +1,1058 @@
+﻿JWE3 APP ENTRYPOINT SOURCE
+Date: 12/14/2026 15:03:02
+
+
+============================================================
+FILE: AccountSignUpApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DS from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { DivInspector } from '/js/common/debug/DivInspector.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { UISchema } from '/js/project/data/schemas/UISchema.js';
+import { AccountSignUpModule } from '/js/project/modules/accountSignUp/AccountSignUpModule.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+FontConfig;
+AccentColorUtil;
+DivInspector;
+FontUtil;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DS.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    if (Engine.isCoherentPlayer()) {
+        await import('/js/common/debug/DebugToolImports.js');
+        window.onkeydown = function (e) {
+            if (Input.isTextInputOccurring())
+                return;
+        };
+        await Localisation.loadLocFiles('GUI', 'FrontierAccountSignUpFlow');
+        generateFromSchemaFragment(UISchema);
+    }
+    await loadCSS('project/Shared');
+    preact.render(preact.h(AccountSignUpModule, null), document.body);
+});
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiQWNjb3VudFNpZ25VcEFwcC5qcyIsInNvdXJjZVJvb3QiOiIiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uLy4uL1VJU291cmNlL3NyYy90cy9wcm9qZWN0L2FwcHMvQWNjb3VudFNpZ25VcEFwcC50c3giXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsT0FBTyxLQUFLLEVBQUUsTUFBTSw4QkFBOEIsQ0FBQztBQUNuRCxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sS0FBSyxLQUFLLE1BQU0sMEJBQTBCLENBQUM7QUFDbEQsT0FBTyxLQUFLLFlBQVksTUFBTSxpQ0FBaUMsQ0FBQztBQUNoRSxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxFQUFFLFlBQVksRUFBRSxNQUFNLGtDQUFrQyxDQUFDO0FBQ2hFLE9BQU8sRUFBRSwwQkFBMEIsRUFBRSxNQUFNLCtCQUErQixDQUFDO0FBQzNFLE9BQU8sS0FBSyxNQUFNLE1BQU0sMEJBQTBCLENBQUM7QUFDbkQsT0FBTyxFQUFFLE9BQU8sRUFBRSxNQUFNLDRCQUE0QixDQUFDO0FBRXJELE9BQU8sS0FBSyxVQUFVLE1BQU0sMEJBQTBCLENBQUM7QUFDdkQsT0FBTyxFQUFFLFFBQVEsRUFBRSxNQUFNLHNDQUFzQyxDQUFDO0FBQ2hFLE9BQU8sRUFBRSxtQkFBbUIsRUFBRSxNQUFNLDBEQUEwRCxDQUFDO0FBQy9GLE9BQU8sS0FBSyxlQUFlLE1BQU0sc0NBQXNDLENBQUM7QUFDeEUsT0FBTyxLQUFLLFFBQVEsTUFBTSwrQkFBK0IsQ0FBQztBQU8xRCxVQUFVLENBQUM7QUFDWCxlQUFlLENBQUM7QUFDaEIsWUFBWSxDQUFDO0FBQ2IsUUFBUSxDQUFDO0FBRVQsTUFBTSxDQUFDLGlCQUFpQixDQUFDO0lBQ3hCLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7SUFDbkYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxTQUFTLEVBQUUsV0FBVyxFQUFFLEVBQUUsQ0FBQyw0QkFBNEIsRUFBRTtJQUNsRixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLEtBQUssRUFBRSxXQUFXLEVBQUUsS0FBSyxDQUFDLDRCQUE0QixFQUFFO0lBQ2pGLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7SUFDbkYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxZQUFZLEVBQUUsV0FBVyxFQUFFLFlBQVksQ0FBQyw0QkFBNEIsRUFBRTtDQUMvRixDQUFDLENBQUM7QUFHSCxNQUFNLENBQUMsU0FBUyxDQUFDLElBQUksQ0FBQyxLQUFLLElBQUksRUFBRTtJQUdoQyxJQUFJLE1BQU0sQ0FBQyxnQkFBZ0IsRUFBRSxFQUFFLENBQUM7UUFDL0IsTUFBTSxNQUFNLENBQUMsc0NBQXNDLENBQUMsQ0FBQztRQUdyRCxNQUFNLENBQUMsU0FBUyxHQUFHLFVBQVUsQ0FBZ0I7WUFFNUMsSUFBSSxLQUFLLENBQUMsb0JBQW9CLEVBQUU7Z0JBQy9CLE9BQU87UUFDVCxDQUFDLENBQUE7UUFHRCxNQUFNLFlBQVksQ0FBQyxZQUFZLENBQzlCLEtBQUssRUFDTCwyQkFBMkIsQ0FDM0IsQ0FBQztRQUVGLDBCQUEwQixDQUFDLFFBQVEsQ0FBQyxDQUFDO0lBQ3RDLENBQUM7SUFHRCxNQUFNLE9BQU8sQ0FBQyxnQkFBZ0IsQ0FBQyxDQUFDO0lBR2hDLE1BQU0sQ0FBQyxNQUFNLENBQ1osU0FBQyxtQkFBbUIsT0FBRyxFQUN2QixRQUFRLENBQUMsSUFBSSxDQUFDLENBQUM7QUFDakIsQ0FBQyxDQUFDLENBQUMifQ==
+--- IMPORTS ---
+import * as DS from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { DivInspector } from '/js/common/debug/DivInspector.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { UISchema } from '/js/project/data/schemas/UISchema.js';
+import { AccountSignUpModule } from '/js/project/modules/accountSignUp/AccountSignUpModule.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(AccountSignUpModule, null), document.body);
+--- END FILE ---
+
+============================================================
+FILE: AdvancedMoveWidgetsApp.js
+============================================================
+--- FULL SOURCE ---
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as DS from '/js/common/core/DataStore.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { AdvancedMoveWidgetsModule } from '/js/project/modules/advancedMoveWidgets/AdvancedMoveWidgetsModule.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+FontConfig;
+AccentColorUtil;
+FontUtil;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DS.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    await loadCSS('project/Shared');
+    await loadCSS('project/modules/advancedMoveWidgets/AdvancedMoveWidgets');
+    if (Engine.isCoherentPlayer()) {
+        Localisation.setMarkUnresolvedSymbols(false);
+        await Localisation.loadLocFiles('GUI.locxml');
+    }
+    preact.render(preact.h(AdvancedMoveWidgetsModule, null), document.body);
+}).catch(Engine.defaultCatch);
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiQWR2YW5jZWRNb3ZlV2lkZ2V0c0FwcC5qcyIsInNvdXJjZVJvb3QiOiIiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uLy4uL1VJU291cmNlL3NyYy90cy9wcm9qZWN0L2FwcHMvQWR2YW5jZWRNb3ZlV2lkZ2V0c0FwcC50c3giXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssS0FBSyxNQUFNLDBCQUEwQixDQUFDO0FBQ2xELE9BQU8sS0FBSyxZQUFZLE1BQU0saUNBQWlDLENBQUM7QUFDaEUsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sS0FBSyxNQUFNLE1BQU0sMEJBQTBCLENBQUM7QUFDbkQsT0FBTyxFQUFFLE9BQU8sRUFBRSxNQUFNLDRCQUE0QixDQUFDO0FBQ3JELE9BQU8sS0FBSyxFQUFFLE1BQU0sOEJBQThCLENBQUM7QUFFbkQsT0FBTyxLQUFLLFVBQVUsTUFBTSwwQkFBMEIsQ0FBQztBQUV2RCxPQUFPLEVBQUUseUJBQXlCLEVBQUUsTUFBTSxzRUFBc0UsQ0FBQztBQUNqSCxPQUFPLEtBQUssZUFBZSxNQUFNLHNDQUFzQyxDQUFDO0FBQ3hFLE9BQU8sS0FBSyxRQUFRLE1BQU0sK0JBQStCLENBQUM7QUFFMUQsVUFBVSxDQUFDO0FBQ1gsZUFBZSxDQUFDO0FBQ2hCLFFBQVEsQ0FBQztBQUVULE1BQU0sQ0FBQyxpQkFBaUIsQ0FBQztJQUN4QixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLE1BQU0sRUFBRSxXQUFXLEVBQUUsTUFBTSxDQUFDLDRCQUE0QixFQUFFO0lBQ25GLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsU0FBUyxFQUFFLFdBQVcsRUFBRSxFQUFFLENBQUMsNEJBQTRCLEVBQUU7SUFDbEYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxLQUFLLEVBQUUsV0FBVyxFQUFFLEtBQUssQ0FBQyw0QkFBNEIsRUFBRTtJQUNqRixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLFlBQVksRUFBRSxXQUFXLEVBQUUsWUFBWSxDQUFDLDRCQUE0QixFQUFFO0lBQy9GLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7Q0FDbkYsQ0FBQyxDQUFDO0FBRUgsTUFBTSxDQUFDLFNBQVMsQ0FBQyxJQUFJLENBQUMsS0FBSyxJQUFJLEVBQUU7SUFFaEMsTUFBTSxPQUFPLENBQUMsZ0JBQWdCLENBQUMsQ0FBQztJQUNoQyxNQUFNLE9BQU8sQ0FBQyx5REFBeUQsQ0FBQyxDQUFDO0lBRXpFLElBQUksTUFBTSxDQUFDLGdCQUFnQixFQUFFLEVBQUUsQ0FBQztRQUMvQixZQUFZLENBQUMsd0JBQXdCLENBQUMsS0FBSyxDQUFDLENBQUM7UUFDN0MsTUFBTSxZQUFZLENBQUMsWUFBWSxDQUFDLFlBQVksQ0FBQyxDQUFDO0lBQy9DLENBQUM7SUFFRCxNQUFNLENBQUMsTUFBTSxDQUNaLFNBQUMseUJBQXlCLE9BQUcsRUFDN0IsUUFBUSxDQUFDLElBQUksQ0FDYixDQUFDO0FBQ0gsQ0FBQyxDQUFDLENBQUMsS0FBSyxDQUFDLE1BQU0sQ0FBQyxZQUFZLENBQUMsQ0FBQyJ9
+--- IMPORTS ---
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as DS from '/js/common/core/DataStore.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { AdvancedMoveWidgetsModule } from '/js/project/modules/advancedMoveWidgets/AdvancedMoveWidgetsModule.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+await loadCSS('project/Shared');
+await loadCSS('project/modules/advancedMoveWidgets/AdvancedMoveWidgets');
+preact.render(preact.h(AdvancedMoveWidgetsModule, null), document.body);
+--- END FILE ---
+
+============================================================
+FILE: BibleApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { registerDebugAction } from '/js/common/debug/DebugActionsViewer.js';
+import * as DebugToolImports from '/js/common/debug/DebugToolImports.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import { ControlContextPriority } from '/js/config/ControlContextPriority.js';
+import { TestPromptsFragment } from '/js/project/modules/bible/BibleInformational.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import { Bible } from '/js/project/modules/bible/BibleModule.js';
+DebugToolImports;
+FontConfig;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DataStore.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    await loadCSS('project/Shared');
+    if (Engine.isCoherentPlayer()) {
+        Localisation.setMarkUnresolvedSymbols(false);
+        await Localisation.loadLocFiles('GUI', 'Input');
+        let dsValues = 0;
+        registerDebugAction('createTestDSValue', (path, value) => {
+            DataStore.setValue(path, 'test_' + dsValues, value);
+            dsValues++;
+        }, [
+            { label: 'path', value: ['test'] },
+            { label: 'value', value: `1` },
+        ]);
+    }
+    const ctx = Input.createStandardUIControlContext('bible', ControlContextPriority.Bible, false, (context) => {
+        context.enable();
+    });
+    generateFromSchemaFragment(TestPromptsFragment);
+    preact.render(preact.h(Bible, null), document.body);
+}).catch(Engine.defaultCatch);
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiQmlibGVBcHAuanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi8uLi9VSVNvdXJjZS9zcmMvdHMvcHJvamVjdC9hcHBzL0JpYmxlQXBwLnRzeCJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQSxPQUFPLEtBQUssU0FBUyxNQUFNLDhCQUE4QixDQUFDO0FBQzFELE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxLQUFLLEtBQUssTUFBTSwwQkFBMEIsQ0FBQztBQUNsRCxPQUFPLEtBQUssWUFBWSxNQUFNLGlDQUFpQyxDQUFDO0FBQ2hFLE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEVBQUUsbUJBQW1CLEVBQUUsTUFBTSx3Q0FBd0MsQ0FBQztBQUM3RSxPQUFPLEtBQUssZ0JBQWdCLE1BQU0sc0NBQXNDLENBQUM7QUFDekUsT0FBTyxLQUFLLE1BQU0sTUFBTSwwQkFBMEIsQ0FBQztBQUNuRCxPQUFPLEVBQUUsT0FBTyxFQUFFLE1BQU0sNEJBQTRCLENBQUM7QUFDckQsT0FBTyxFQUFFLHNCQUFzQixFQUFFLE1BQU0sc0NBQXNDLENBQUM7QUFDOUUsT0FBTyxFQUFFLG1CQUFtQixFQUFFLE1BQU0saURBQWlELENBQUM7QUFDdEYsT0FBTyxLQUFLLFVBQVUsTUFBTSwwQkFBMEIsQ0FBQztBQUN2RCxPQUFPLEVBQUUsMEJBQTBCLEVBQUUsTUFBTSwrQkFBK0IsQ0FBQztBQUMzRSxPQUFPLEVBQUUsS0FBSyxFQUFFLE1BQU0sMENBQTBDLENBQUM7QUFFakUsZ0JBQWdCLENBQUM7QUFDakIsVUFBVSxDQUFDO0FBRVgsTUFBTSxDQUFDLGlCQUFpQixDQUFDO0lBQ3hCLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7SUFDbkYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxTQUFTLEVBQUUsV0FBVyxFQUFFLFNBQVMsQ0FBQyw0QkFBNEIsRUFBRTtJQUN6RixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLEtBQUssRUFBRSxXQUFXLEVBQUUsS0FBSyxDQUFDLDRCQUE0QixFQUFFO0lBQ2pGLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsWUFBWSxFQUFFLFdBQVcsRUFBRSxZQUFZLENBQUMsNEJBQTRCLEVBQUU7SUFDL0YsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxNQUFNLEVBQUUsV0FBVyxFQUFFLE1BQU0sQ0FBQyw0QkFBNEIsRUFBRTtDQUNuRixDQUFDLENBQUM7QUFFSCxNQUFNLENBQUMsU0FBUyxDQUFDLElBQUksQ0FBQyxLQUFLLElBQUksRUFBRTtJQUVoQyxNQUFNLE9BQU8sQ0FBQyxnQkFBZ0IsQ0FBQyxDQUFDO0lBQ2hDLElBQUksTUFBTSxDQUFDLGdCQUFnQixFQUFFLEVBQUUsQ0FBQztRQUMvQixZQUFZLENBQUMsd0JBQXdCLENBQUMsS0FBSyxDQUFDLENBQUM7UUFDN0MsTUFBTSxZQUFZLENBQUMsWUFBWSxDQUFDLEtBQUssRUFBRSxPQUFPLENBQUMsQ0FBQztRQUVoRCxJQUFJLFFBQVEsR0FBVyxDQUFDLENBQUM7UUFDekIsbUJBQW1CLENBQ2xCLG1CQUFtQixFQUNuQixDQUFDLElBQXVCLEVBQUUsS0FBYSxFQUFFLEVBQUU7WUFFMUMsU0FBUyxDQUFDLFFBQVEsQ0FBQyxJQUFJLEVBQUUsT0FBTyxHQUFHLFFBQVEsRUFBRSxLQUFLLENBQUMsQ0FBQztZQUNwRCxRQUFRLEVBQUUsQ0FBQztRQUNaLENBQUMsRUFDRDtZQUNDLEVBQUUsS0FBSyxFQUFFLE1BQU0sRUFBRSxLQUFLLEVBQUUsQ0FBQyxNQUFNLENBQUMsRUFBRTtZQUNsQyxFQUFFLEtBQUssRUFBRSxPQUFPLEVBQUUsS0FBSyxFQUFFLEdBQUcsRUFBRTtTQUM5QixDQUNELENBQUM7SUFDSCxDQUFDO0lBRUQsTUFBTSxHQUFHLEdBQUcsS0FBSyxDQUFDLDhCQUE4QixDQUMvQyxPQUFPLEVBQ1Asc0JBQXNCLENBQUMsS0FBSyxFQUM1QixLQUFLLEVBQ0wsQ0FBQyxPQUE2QixFQUFFLEVBQUU7UUFFakMsT0FBTyxDQUFDLE1BQU0sRUFBRSxDQUFDO0lBQ2xCLENBQUMsQ0FDRCxDQUFDO0lBRUYsMEJBQTBCLENBQUMsbUJBQW1CLENBQUMsQ0FBQztJQUVoRCxNQUFNLENBQUMsTUFBTSxDQUFDLFNBQUMsS0FBSyxPQUFHLEVBQUUsUUFBUSxDQUFDLElBQUksQ0FBQyxDQUFDO0FBQ3pDLENBQUMsQ0FBQyxDQUFDLEtBQUssQ0FBQyxNQUFNLENBQUMsWUFBWSxDQUFDLENBQUMifQ==
+--- IMPORTS ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { registerDebugAction } from '/js/common/debug/DebugActionsViewer.js';
+import * as DebugToolImports from '/js/common/debug/DebugToolImports.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import { ControlContextPriority } from '/js/config/ControlContextPriority.js';
+import { TestPromptsFragment } from '/js/project/modules/bible/BibleInformational.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import { Bible } from '/js/project/modules/bible/BibleModule.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(Bible, null), document.body);
+--- END FILE ---
+
+============================================================
+FILE: BuildRequirementsTipsApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { setAutoscaleHomeSize } from '/js/common/core/UIScale.js';
+import { DataStoreCollection } from '/js/common/data/DataStoreCollection.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as DataStoreComponent from '/js/common/components/DataStoreComponent.js';
+import { bindDSPropsToState } from '/js/common/util/DataStoreUtil.js';
+import { BuildRequirementsSchema } from '/js/project/data/schemas/BuildRequirementsSchema.js';
+import { Icon } from '/js/common/components/Icon.js';
+import { intAmount } from '/js/common/util/LocalisationUtil.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+FontConfig;
+Engine;
+System;
+DataStore;
+Input;
+Localisation;
+AccentColorUtil;
+FontUtil;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DataStore.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    await loadCSS('project/Shared');
+    await loadCSS('project/modules/buildRequirementsTips/BuildRequirementsTips');
+    setAutoscaleHomeSize(198, 190);
+    if (Engine.isCoherentPlayer()) {
+        Localisation.setMarkUnresolvedSymbols(false);
+        await Localisation.loadLocFiles('GUI.locxml', 'HUD.locxml', 'Input.locxml');
+        await generateFromSchemaFragment(BuildRequirementsSchema);
+    }
+    preact.render(preact.h(WidgetsModule, null), document.body);
+}).catch(Engine.defaultCatch);
+class WidgetsModule extends preact.Component {
+    state = {
+        visible: false,
+    };
+    _tipsDP = new DataStoreCollection();
+    componentDidMount() {
+        Engine.addListener('Show', this.show);
+        Engine.addListener('Hide', this.hide);
+        Engine.sendEvent('OnReady');
+        this._tipsDP.bindToContext(['buildRequirements'], 'sortField');
+        this._tipsDP.onChange.add(this.onZoneItemsUpdate);
+    }
+    componentWillUnmount() {
+        Engine.removeListener('Show', this.show);
+        Engine.removeListener('Hide', this.hide);
+        this._tipsDP.dispose();
+    }
+    render(props, { visible }) {
+        return (preact.h("div", { className: classNames('BuildRequirementsTips_root', { visible }) }, this._tipsDP.source.map(item => preact.h(BuildRequirementsWidget, { context: item }))));
+    }
+    onZoneItemsUpdate = () => {
+        this.enqueueForceUpdate();
+    };
+    show = () => {
+        this.setState({ visible: true });
+    };
+    hide = () => {
+        this.setState({ visible: false });
+    };
+}
+class _BuildRequirementsWidget extends preact.Component {
+    _tipsDP = new DataStoreCollection();
+    componentDidMount() {
+        this._tipsDP.onChange.add(this.onDataUpdate);
+    }
+    componentWillUnmount() {
+        this._tipsDP.dispose();
+    }
+    onContextChanged = (context, helper) => {
+        if (context) {
+            bindDSPropsToState(this, context, helper, ['title']);
+            this._tipsDP.bindToContext(context.concat('requirements'), 'sortField');
+            helper.getAllPropertiesNow();
+        }
+    };
+    render(props, { title }) {
+        const modifiers = classNames(props.rootClassName, props.modifiers);
+        return (preact.h("div", { className: classNames('BuildRequirementsWidget_root', modifiers) },
+            preact.h("div", { className: classNames('BuildRequirementsWidget_tooltip', modifiers) },
+                preact.h("div", { className: classNames('BuildRequirementsWidget_row hasBorder isTitle', modifiers) },
+                    preact.h("div", { className: classNames('BuildRequirementsWidget_title', modifiers) }, Localisation.translate(title))),
+                this.state.items),
+            preact.h("div", { className: classNames('BuildRequirementsWidget_triangle', modifiers) })));
+    }
+    onDataUpdate = () => {
+        let items = [];
+        const src = this._tipsDP.source || [];
+        const L = src.length;
+        for (let i = 0; i < L; i++) {
+            const context = src[i];
+            const label = DataStore.getValue(context, 'label');
+            const amount = DataStore.getValue(context, 'amount') || 0;
+            items.push(preact.h("div", { className: classNames('BuildRequirementsWidget_row', { hasBorder: i != L - 1 }) },
+                preact.h("div", { className: classNames('BuildRequirementsWidget_title warning') }, Localisation.translate(label)),
+                preact.h(Icon, { rootClassName: 'BuildRequirementsWidget_icon', src: 'img/icons/general/MissingModule.svg' }),
+                preact.h("div", { className: classNames('BuildRequirementsWidget_value') }, Localisation.translate(intAmount(amount)))));
+        }
+        this.setState({ items });
+    };
+}
+export const BuildRequirementsWidget = DataStoreComponent.decorate(_BuildRequirementsWidget);
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiQnVpbGRSZXF1aXJlbWVudHNUaXBzQXBwLmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4vLi4vVUlTb3VyY2Uvc3JjL3RzL3Byb2plY3QvYXBwcy9CdWlsZFJlcXVpcmVtZW50c1RpcHNBcHAudHN4Il0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE9BQU8sS0FBSyxTQUFTLE1BQU0sOEJBQThCLENBQUM7QUFDMUQsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssS0FBSyxNQUFNLDBCQUEwQixDQUFDO0FBQ2xELE9BQU8sS0FBSyxZQUFZLE1BQU0saUNBQWlDLENBQUM7QUFDaEUsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sRUFBRSxvQkFBb0IsRUFBRSxNQUFNLDRCQUE0QixDQUFDO0FBQ2xFLE9BQU8sRUFBRSxtQkFBbUIsRUFBRSxNQUFNLHdDQUF3QyxDQUFDO0FBQzdFLE9BQU8sRUFBRSwwQkFBMEIsRUFBRSxNQUFNLCtCQUErQixDQUFDO0FBQzNFLE9BQU8sRUFBRSxVQUFVLEVBQUUsTUFBTSw4QkFBOEIsQ0FBQztBQUMxRCxPQUFPLEtBQUssTUFBTSxNQUFNLDBCQUEwQixDQUFDO0FBQ25ELE9BQU8sRUFBRSxPQUFPLEVBQUUsTUFBTSw0QkFBNEIsQ0FBQztBQUVyRCxPQUFPLEtBQUssVUFBVSxNQUFNLDBCQUEwQixDQUFDO0FBQ3ZELE9BQU8sS0FBSyxrQkFBa0IsTUFBTSw2Q0FBNkMsQ0FBQztBQUNsRixPQUFPLEVBQUUsa0JBQWtCLEVBQUUsTUFBTSxrQ0FBa0MsQ0FBQztBQUN0RSxPQUFPLEVBQUUsdUJBQXVCLEVBQUUsTUFBTSxxREFBcUQsQ0FBQztBQUM5RixPQUFPLEVBQUUsSUFBSSxFQUFFLE1BQU0sK0JBQStCLENBQUM7QUFDckQsT0FBTyxFQUFFLFNBQVMsRUFBRSxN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
+--- IMPORTS ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { setAutoscaleHomeSize } from '/js/common/core/UIScale.js';
+import { DataStoreCollection } from '/js/common/data/DataStoreCollection.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as DataStoreComponent from '/js/common/components/DataStoreComponent.js';
+import { bindDSPropsToState } from '/js/common/util/DataStoreUtil.js';
+import { BuildRequirementsSchema } from '/js/project/data/schemas/BuildRequirementsSchema.js';
+import { Icon } from '/js/common/components/Icon.js';
+import { intAmount } from '/js/common/util/LocalisationUtil.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+await loadCSS('project/Shared');
+await loadCSS('project/modules/buildRequirementsTips/BuildRequirementsTips');
+preact.render(preact.h(WidgetsModule, null), document.body);
+render(props, { visible }) {
+render(props, { title }) {
+--- END FILE ---
+
+============================================================
+FILE: CinematicsApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import { CinematicsModule } from '/js/project/modules/cinematics/CinematicsModule.js';
+import { DebugCinematicViewer } from '/js/project/modules/cinematics/debug/DebugCinematicViewer.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+FontConfig;
+Engine;
+System;
+DataStore;
+Input;
+Localisation;
+AccentColorUtil;
+FontUtil;
+DebugCinematicViewer;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DataStore.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    await loadCSS('project/Shared');
+    if (Engine.isCoherentPlayer()) {
+        await import('/js/common/debug/DivInspector.js');
+        window.onkeydown = function (e) {
+        };
+    }
+    await Localisation.loadLocFile('GUI');
+    preact.render(preact.h(CinematicsModule, { sendReadyEvent: true }), document.body);
+});
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiQ2luZW1hdGljc0FwcC5qcyIsInNvdXJjZVJvb3QiOiIiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uLy4uL1VJU291cmNlL3NyYy90cy9wcm9qZWN0L2FwcHMvQ2luZW1hdGljc0FwcC50c3giXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsT0FBTyxLQUFLLFNBQVMsTUFBTSw4QkFBOEIsQ0FBQztBQUMxRCxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sS0FBSyxVQUFVLE1BQU0sMEJBQTBCLENBQUM7QUFDdkQsT0FBTyxLQUFLLEtBQUssTUFBTSwwQkFBMEIsQ0FBQztBQUNsRCxPQUFPLEtBQUssWUFBWSxNQUFNLGlDQUFpQyxDQUFDO0FBQ2hFLE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssTUFBTSxNQUFNLDBCQUEwQixDQUFDO0FBRW5ELE9BQU8sRUFBRSxPQUFPLEVBQUUsTUFBTSw0QkFBNEIsQ0FBQztBQUNyRCxPQUFPLEVBQUUsZ0JBQWdCLEVBQUUsTUFBTSxvREFBb0QsQ0FBQztBQUN0RixPQUFPLEVBQUUsb0JBQW9CLEVBQUUsTUFBTSw4REFBOEQsQ0FBQztBQUNwRyxPQUFPLEtBQUssZUFBZSxNQUFNLHNDQUFzQyxDQUFDO0FBQ3hFLE9BQU8sS0FBSyxRQUFRLE1BQU0sK0JBQStCLENBQUM7QUFHMUQsVUFBVSxDQUFBO0FBQ1YsTUFBTSxDQUFDO0FBQ1AsTUFBTSxDQUFDO0FBQ1AsU0FBUyxDQUFDO0FBQ1YsS0FBSyxDQUFDO0FBQ04sWUFBWSxDQUFDO0FBQ2IsZUFBZSxDQUFDO0FBQ2hCLFFBQVEsQ0FBQztBQUVULG9CQUFvQixDQUFDO0FBR3JCLE1BQU0sQ0FBQyxpQkFBaUIsQ0FDdkI7SUFDQyxFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLE1BQU0sRUFBRSxXQUFXLEVBQUUsTUFBTSxDQUFDLDRCQUE0QixFQUFFO0lBQ25GLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsU0FBUyxFQUFFLFdBQVcsRUFBRSxTQUFTLENBQUMsNEJBQTRCLEVBQUU7SUFDekYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxLQUFLLEVBQUUsV0FBVyxFQUFFLEtBQUssQ0FBQyw0QkFBNEIsRUFBRTtJQUNqRixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLFlBQVksRUFBRSxXQUFXLEVBQUUsWUFBWSxDQUFDLDRCQUE0QixFQUFFO0lBQy9GLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7Q0FFbkYsQ0FBQyxDQUFBO0FBRUgsTUFBTSxDQUFDLFNBQVMsQ0FBQyxJQUFJLENBQUMsS0FBSyxJQUFJLEVBQUU7SUFFaEMsTUFBTSxPQUFPLENBQUMsZ0JBQWdCLENBQUMsQ0FBQztJQUVoQyxJQUFJLE1BQU0sQ0FBQyxnQkFBZ0IsRUFBRSxFQUFFLENBQUM7UUFDL0IsTUFBTSxNQUFNLENBQUMsa0NBQWtDLENBQUMsQ0FBQztRQUVqRCxNQUFNLENBQUMsU0FBUyxHQUFHLFVBQVUsQ0FBZ0I7UUFHN0MsQ0FBQyxDQUFBO0lBQ0YsQ0FBQztJQUVELE1BQU0sWUFBWSxDQUFDLFdBQVcsQ0FBQyxLQUFLLENBQUMsQ0FBQztJQUV0QyxNQUFNLENBQUMsTUFBTSxDQUNaLFNBQUMsZ0JBQWdCLElBQUMsY0FBYyxFQUFFLElBQUksR0FBSSxFQUMxQyxRQUFRLENBQUMsSUFBSSxDQUFDLENBQUM7QUFDakIsQ0FBQyxDQUFDLENBQUMifQ==
+--- IMPORTS ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import { CinematicsModule } from '/js/project/modules/cinematics/CinematicsModule.js';
+import { DebugCinematicViewer } from '/js/project/modules/cinematics/debug/DebugCinematicViewer.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(CinematicsModule, { sendReadyEvent: true }), document.body);
+--- END FILE ---
+
+============================================================
+FILE: CreditsApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as preact from '/js/common/lib/preact.js';
+import { CreditsData } from '/js/project/data/CreditsData.js';
+import { Credits } from '/js/project/modules/credits/CreditsModule.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+FontConfig;
+Engine;
+System;
+DataStore;
+Input;
+Localisation;
+AccentColorUtil;
+FontUtil;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DataStore.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    await loadCSS('project/Shared');
+    if (Engine.isCoherentPlayer()) {
+        await import('/js/common/debug/DivInspector.js');
+        generateFromSchemaFragment(CreditsData);
+        window.onkeydown = function (e) {
+        };
+    }
+    await Localisation.loadLocFile('GUI');
+    await Localisation.loadLocFile('Credits');
+    preact.render(preact.h(Credits, { onClose: onClose }), document.body);
+});
+function onClose() {
+    return;
+}
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiQ3JlZGl0c0FwcC5qcyIsInNvdXJjZVJvb3QiOiIiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uLy4uL1VJU291cmNlL3NyYy90cy9wcm9qZWN0L2FwcHMvQ3JlZGl0c0FwcC50c3giXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsT0FBTyxLQUFLLFNBQVMsTUFBTSw4QkFBOEIsQ0FBQztBQUMxRCxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sS0FBSyxVQUFVLE1BQU0sMEJBQTBCLENBQUM7QUFDdkQsT0FBTyxLQUFLLEtBQUssTUFBTSwwQkFBMEIsQ0FBQztBQUNsRCxPQUFPLEtBQUssWUFBWSxNQUFNLGlDQUFpQyxDQUFDO0FBQ2hFLE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssTUFBTSxNQUFNLDBCQUEwQixDQUFDO0FBRW5ELE9BQU8sRUFBRSxXQUFXLEVBQUUsTUFBTSxpQ0FBaUMsQ0FBQztBQUM5RCxPQUFPLEVBQUUsT0FBTyxFQUFFLE1BQU0sOENBQThDLENBQUM7QUFDdkUsT0FBTyxFQUFFLDBCQUEwQixFQUFFLE1BQU0sK0JBQStCLENBQUM7QUFDM0UsT0FBTyxFQUFFLE9BQU8sRUFBRSxNQUFNLDRCQUE0QixDQUFDO0FBQ3JELE9BQU8sS0FBSyxlQUFlLE1BQU0sc0NBQXNDLENBQUM7QUFDeEUsT0FBTyxLQUFLLFFBQVEsTUFBTSwrQkFBK0IsQ0FBQztBQUcxRCxVQUFVLENBQUE7QUFDVixNQUFNLENBQUM7QUFDUCxNQUFNLENBQUM7QUFDUCxTQUFTLENBQUM7QUFDVixLQUFLLENBQUM7QUFDTixZQUFZLENBQUM7QUFDYixlQUFlLENBQUM7QUFDaEIsUUFBUSxDQUFDO0FBR1QsTUFBTSxDQUFDLGlCQUFpQixDQUN2QjtJQUNDLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7SUFDbkYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxTQUFTLEVBQUUsV0FBVyxFQUFFLFNBQVMsQ0FBQyw0QkFBNEIsRUFBRTtJQUN6RixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLEtBQUssRUFBRSxXQUFXLEVBQUUsS0FBSyxDQUFDLDRCQUE0QixFQUFFO0lBQ2pGLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsWUFBWSxFQUFFLFdBQVcsRUFBRSxZQUFZLENBQUMsNEJBQTRCLEVBQUU7SUFDL0YsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxNQUFNLEVBQUUsV0FBVyxFQUFFLE1BQU0sQ0FBQyw0QkFBNEIsRUFBRTtDQUVuRixDQUFDLENBQUE7QUFFSCxNQUFNLENBQUMsU0FBUyxDQUFDLElBQUksQ0FBQyxLQUFLLElBQUksRUFBRTtJQUVoQyxNQUFNLE9BQU8sQ0FBQyxnQkFBZ0IsQ0FBQyxDQUFDO0lBRWhDLElBQUksTUFBTSxDQUFDLGdCQUFnQixFQUFFLEVBQUUsQ0FBQztRQUMvQixNQUFNLE1BQU0sQ0FBQyxrQ0FBa0MsQ0FBQyxDQUFDO1FBRWpELDBCQUEwQixDQUFDLFdBQVcsQ0FBQyxDQUFDO1FBRXhDLE1BQU0sQ0FBQyxTQUFTLEdBQUcsVUFBVSxDQUFnQjtRQUc3QyxDQUFDLENBQUE7SUFDRixDQUFDO0lBRUQsTUFBTSxZQUFZLENBQUMsV0FBVyxDQUFDLEtBQUssQ0FBQyxDQUFDO0lBQ3RDLE1BQU0sWUFBWSxDQUFDLFdBQVcsQ0FBQyxTQUFTLENBQUMsQ0FBQztJQUUxQyxNQUFNLENBQUMsTUFBTSxDQUNaLFNBQUMsT0FBTyxJQUFDLE9BQU8sRUFBRSxPQUFPLEdBQUksRUFDN0IsUUFBUSxDQUFDLElBQUksQ0FBQyxDQUFDO0FBQ2pCLENBQUMsQ0FBQyxDQUFDO0FBRUgsU0FBUyxPQUFPO0lBRWYsT0FBTztBQUNSLENBQUMifQ==
+--- IMPORTS ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as preact from '/js/common/lib/preact.js';
+import { CreditsData } from '/js/project/data/CreditsData.js';
+import { Credits } from '/js/project/modules/credits/CreditsModule.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(Credits, { onClose: onClose }), document.body);
+--- END FILE ---
+
+============================================================
+FILE: FontBibleApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { FontBible } from '/js/project/modules/fontBible/FontBibleModule.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+FontConfig;
+AccentColorUtil;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DataStore.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    await loadCSS('project/Shared');
+    if (Engine.isCoherentPlayer()) {
+        Localisation.setMarkUnresolvedSymbols(false);
+        await import('/js/common/debug/DivInspector.js');
+        await Localisation.loadLocFiles('FontBible');
+        await Localisation.loadLocFiles('GUI');
+    }
+    Input.createStandardUIControlContext("fontBible", 0, false, (context) => {
+        context.enable();
+    });
+    preact.render(preact.h(FontBible, null), document.body);
+});
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiRm9udEJpYmxlQXBwLmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4vLi4vVUlTb3VyY2Uvc3JjL3RzL3Byb2plY3QvYXBwcy9Gb250QmlibGVBcHAudHN4Il0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUNBLE9BQU8sS0FBSyxTQUFTLE1BQU0sOEJBQThCLENBQUM7QUFDMUQsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssS0FBSyxNQUFNLDBCQUEwQixDQUFDO0FBQ2xELE9BQU8sS0FBSyxZQUFZLE1BQU0saUNBQWlDLENBQUM7QUFDaEUsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sS0FBSyxNQUFNLE1BQU0sMEJBQTBCLENBQUM7QUFDbkQsT0FBTyxFQUFFLE9BQU8sRUFBRSxNQUFNLDRCQUE0QixDQUFDO0FBQ3JELE9BQU8sS0FBSyxVQUFVLE1BQU0sMEJBQTBCLENBQUM7QUFDdkQsT0FBTyxFQUFFLFNBQVMsRUFBRSxNQUFNLGtEQUFrRCxDQUFDO0FBQzdFLE9BQU8sS0FBSyxlQUFlLE1BQU0sc0NBQXNDLENBQUM7QUFHeEUsVUFBVSxDQUFBO0FBQ1YsZUFBZSxDQUFBO0FBR2YsTUFBTSxDQUFDLGlCQUFpQixDQUN2QjtJQUNDLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7SUFDbkYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxTQUFTLEVBQUUsV0FBVyxFQUFFLFNBQVMsQ0FBQyw0QkFBNEIsRUFBRTtJQUN6RixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLEtBQUssRUFBRSxXQUFXLEVBQUUsS0FBSyxDQUFDLDRCQUE0QixFQUFFO0lBQ2pGLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsWUFBWSxFQUFFLFdBQVcsRUFBRSxZQUFZLENBQUMsNEJBQTRCLEVBQUU7SUFDL0YsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxNQUFNLEVBQUUsV0FBVyxFQUFFLE1BQU0sQ0FBQyw0QkFBNEIsRUFBRTtDQUNuRixDQUFDLENBQUE7QUFFSCxNQUFNLENBQUMsU0FBUyxDQUFDLElBQUksQ0FBQyxLQUFLLElBQUksRUFBRTtJQUVoQyxNQUFNLE9BQU8sQ0FBQyxnQkFBZ0IsQ0FBQyxDQUFDO0lBQ2hDLElBQUksTUFBTSxDQUFDLGdCQUFnQixFQUFFLEVBQUUsQ0FBQztRQUMvQixZQUFZLENBQUMsd0JBQXdCLENBQUMsS0FBSyxDQUFDLENBQUM7UUFDN0MsTUFBTSxNQUFNLENBQUMsa0NBQWtDLENBQUMsQ0FBQztRQUVqRCxNQUFNLFlBQVksQ0FBQyxZQUFZLENBQUMsV0FBVyxDQUFDLENBQUM7UUFDN0MsTUFBTSxZQUFZLENBQUMsWUFBWSxDQUFDLEtBQUssQ0FBQyxDQUFDO0lBRXhDLENBQUM7SUFFRCxLQUFLLENBQUMsOEJBQThCLENBQUMsV0FBVyxFQUFFLENBQUMsRUFBRSxLQUFLLEVBQ3pELENBQUMsT0FBNkIsRUFBRSxFQUFFO1FBRWpDLE9BQU8sQ0FBQyxNQUFNLEVBQUUsQ0FBQztJQUNsQixDQUFDLENBQ0QsQ0FBQztJQUVGLE1BQU0sQ0FBQyxNQUFNLENBQ1osU0FBQyxTQUFTLE9BQUcsRUFDYixRQUFRLENBQUMsSUFBSSxDQUFDLENBQUM7QUFDakIsQ0FBQyxDQUFDLENBQUMifQ==
+--- IMPORTS ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { FontBible } from '/js/project/modules/fontBible/FontBibleModule.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(FontBible, null), document.body);
+--- END FILE ---
+
+============================================================
+FILE: FrontendApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DS from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { DivInspector } from '/js/common/debug/DivInspector.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { CreditsData } from '/js/project/data/CreditsData.js';
+import { FrontendModule } from '/js/project/modules/frontend/FrontendModule.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+import { SettingsSchema } from '../modules/settings/data/SettingsSchema.js';
+import { SaveLoadSchema } from '/js/project/modules/saveLoad/data/SaveLoadSchema.js';
+import { UISchema } from '/js/project/data/schemas/UISchema.js';
+import { FrontendSchema } from '/js/project/modules/frontend/data/FrontendSchema.js';
+import { DLCSchema } from '/js/project/data/schemas/DLCSchema.js';
+import { SystemSchema } from '/js/project/data/schemas/SystemSchema.js';
+import { WorkshopSchema } from '/js/project/modules/workshop/data/WorkshopSchema.js';
+FontConfig;
+AccentColorUtil;
+FontUtil;
+DivInspector;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DS.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    if (Engine.isCoherentPlayer()) {
+        window.onkeydown = function (e) {
+            if (Input.isTextInputOccurring())
+                return;
+        };
+        await import('/js/common/debug/DebugToolImports.js');
+        await Localisation.loadLocFiles('FrontierAccountSignUpFlow', 'Blueprints', 'Credits', 'FrontEnd', 'GUI', 'LegalScreen', 'OptionsMenu', 'TermsAndConditions', 'Workshop', 'HUD');
+        generateFromSchemaFragment(UISchema);
+        generateFromSchemaFragment(SettingsSchema);
+        generateFromSchemaFragment(CreditsData);
+        generateFromSchemaFragment(SaveLoadSchema);
+        generateFromSchemaFragment(FrontendSchema);
+        generateFromSchemaFragment(DLCSchema);
+        generateFromSchemaFragment(SystemSchema);
+        generateFromSchemaFragment(WorkshopSchema);
+    }
+    await loadCSS('project/Shared');
+    preact.render(preact.h(FrontendModule, null), document.body);
+});
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiRnJvbnRlbmRBcHAuanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi8uLi9VSVNvdXJjZS9zcmMvdHMvcHJvamVjdC9hcHBzL0Zyb250ZW5kQXBwLnRzeCJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQSxPQUFPLEtBQUssRUFBRSxNQUFNLDhCQUE4QixDQUFDO0FBQ25ELE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxLQUFLLEtBQUssTUFBTSwwQkFBMEIsQ0FBQztBQUNsRCxPQUFPLEtBQUssWUFBWSxNQUFNLGlDQUFpQyxDQUFDO0FBQ2hFLE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEVBQUUsWUFBWSxFQUFFLE1BQU0sa0NBQWtDLENBQUM7QUFDaEUsT0FBTyxFQUFFLDBCQUEwQixFQUFFLE1BQU0sK0JBQStCLENBQUM7QUFDM0UsT0FBTyxLQUFLLE1BQU0sTUFBTSwwQkFBMEIsQ0FBQztBQUNuRCxPQUFPLEVBQUUsT0FBTyxFQUFFLE1BQU0sNEJBQTRCLENBQUM7QUFDckQsT0FBTyxLQUFLLFVBQVUsTUFBTSwwQkFBMEIsQ0FBQztBQUN2RCxPQUFPLEVBQUUsV0FBVyxFQUFFLE1BQU0saUNBQWlDLENBQUM7QUFDOUQsT0FBTyxFQUFFLGNBQWMsRUFBRSxNQUFNLGdEQUFnRCxDQUFDO0FBQ2hGLE9BQU8sS0FBSyxlQUFlLE1BQU0sc0NBQXNDLENBQUM7QUFDeEUsT0FBTyxLQUFLLFFBQVEsTUFBTSwrQkFBK0IsQ0FBQztBQUMxRCxPQUFPLEVBQUUsY0FBYyxFQUFFLE1BQU0sNENBQTRDLENBQUM7QUFDNUUsT0FBTyxFQUFFLGNBQWMsRUFBRSxNQUFNLHFEQUFxRCxDQUFDO0FBQ3JGLE9BQU8sRUFBRSxRQUFRLEVBQUUsTUFBTSxzQ0FBc0MsQ0FBQztBQUNoRSxPQUFPLEVBQUUsY0FBYyxFQUFFLE1BQU0scURBQXFELENBQUM7QUFDckYsT0FBTyxFQUFFLFNBQVMsRUFBRSxNQUFNLHVDQUF1QyxDQUFDO0FBQ2xFLE9BQU8sRUFBRSxZQUFZLEVBQUUsTUFBTSwwQ0FBMEMsQ0FBQztBQUN4RSxPQUFPLEVBQUUsY0FBYyxFQUFFLE1BQU0scURBQXFELENBQUM7QUFPckYsVUFBVSxDQUFDO0FBQ1gsZUFBZSxDQUFDO0FBQ2hCLFFBQVEsQ0FBQTtBQUNSLFlBQVksQ0FBQztBQUViLE1BQU0sQ0FBQyxpQkFBaUIsQ0FBQztJQUN4QixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLE1BQU0sRUFBRSxXQUFXLEVBQUUsTUFBTSxDQUFDLDRCQUE0QixFQUFFO0lBQ25GLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsU0FBUyxFQUFFLFdBQVcsRUFBRSxFQUFFLENBQUMsNEJBQTRCLEVBQUU7SUFDbEYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxLQUFLLEVBQUUsV0FBVyxFQUFFLEtBQUssQ0FBQyw0QkFBNEIsRUFBRTtJQUNqRixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLE1BQU0sRUFBRSxXQUFXLEVBQUUsTUFBTSxDQUFDLDRCQUE0QixFQUFFO0lBQ25GLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsWUFBWSxFQUFFLFdBQVcsRUFBRSxZQUFZLENBQUMsNEJBQTRCLEVBQUU7Q0FDL0YsQ0FBQyxDQUFDO0FBR0gsTUFBTSxDQUFDLFNBQVMsQ0FBQyxJQUFJLENBQUMsS0FBSyxJQUFJLEVBQUU7SUFHaEMsSUFBSSxNQUFNLENBQUMsZ0JBQWdCLEVBQUUsRUFBRSxDQUFDO1FBRy9CLE1BQU0sQ0FBQyxTQUFTLEdBQUcsVUFBVSxDQUFnQjtZQUU1QyxJQUFJLEtBQUssQ0FBQyxvQkFBb0IsRUFBRTtnQkFDL0IsT0FBTztRQUNULENBQUMsQ0FBQTtRQUVELE1BQU0sTUFBTSxDQUFDLHNDQUFzQyxDQUFDLENBQUM7UUFJckQsTUFBTSxZQUFZLENBQUMsWUFBWSxDQUM5QiwyQkFBMkIsRUFDM0IsWUFBWSxFQUNaLFNBQVMsRUFDVCxVQUFVLEVBQ1YsS0FBSyxFQUNMLGFBQWEsRUFDYixhQUFhLEVBQ2Isb0JBQW9CLEVBQ3BCLFVBQVUsRUFDVixLQUFLLENBQ0wsQ0FBQztRQUVGLDBCQUEwQixDQUFDLFFBQVEsQ0FBQyxDQUFDO1FBQ3JDLDBCQUEwQixDQUFDLGNBQWMsQ0FBQyxDQUFDO1FBQzNDLDBCQUEwQixDQUFDLFdBQVcsQ0FBQyxDQUFDO1FBQ3hDLDBCQUEwQixDQUFDLGNBQWMsQ0FBQyxDQUFDO1FBQzNDLDBCQUEwQixDQUFDLGNBQWMsQ0FBQyxDQUFDO1FBQzNDLDBCQUEwQixDQUFDLFNBQVMsQ0FBQyxDQUFDO1FBQ3RDLDBCQUEwQixDQUFDLFlBQVksQ0FBQyxDQUFDO1FBQ3pDLDBCQUEwQixDQUFDLGNBQWMsQ0FBQyxDQUFDO0lBQzVDLENBQUM7SUFHRCxNQUFNLE9BQU8sQ0FBQyxnQkFBZ0IsQ0FBQyxDQUFDO0lBR2hDLE1BQU0sQ0FBQyxNQUFNLENBQ1osU0FBQyxjQUFjLE9BQUcsRUFDbEIsUUFBUSxDQUFDLElBQUksQ0FBQyxDQUFDO0FBQ2pCLENBQUMsQ0FBQyxDQUFDIn0=
+--- IMPORTS ---
+import * as DS from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { DivInspector } from '/js/common/debug/DivInspector.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { CreditsData } from '/js/project/data/CreditsData.js';
+import { FrontendModule } from '/js/project/modules/frontend/FrontendModule.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+import { SettingsSchema } from '../modules/settings/data/SettingsSchema.js';
+import { SaveLoadSchema } from '/js/project/modules/saveLoad/data/SaveLoadSchema.js';
+import { UISchema } from '/js/project/data/schemas/UISchema.js';
+import { FrontendSchema } from '/js/project/modules/frontend/data/FrontendSchema.js';
+import { DLCSchema } from '/js/project/data/schemas/DLCSchema.js';
+import { SystemSchema } from '/js/project/data/schemas/SystemSchema.js';
+import { WorkshopSchema } from '/js/project/modules/workshop/data/WorkshopSchema.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(FrontendModule, null), document.body);
+--- END FILE ---
+
+============================================================
+FILE: HUDApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { generateBuildingSchemas } from '/js/project/data/schemas/BuildingsSchema.js';
+import { BuildRequirementsSchema } from '/js/project/data/schemas/BuildRequirementsSchema.js';
+import { CommandsBarSchema } from '/js/project/data/schemas/CommandBarSchema.js';
+import { ComplexitySchema } from '/js/project/data/schemas/ComplexitySchema.js';
+import { ContractsSchema } from '/js/project/data/schemas/ContractsSchema.js';
+import { DigSitesSchema } from '/js/project/data/schemas/DigSitesSchema.js';
+import { DinosaurSchema } from '/js/project/data/schemas/DinosaurSchema.js';
+import { FactionsSchema } from '/js/project/data/schemas/FactionsSchema.js';
+import { FossilsSchema } from '/js/project/data/schemas/FossilsSchema.js';
+import { GlobalBuildingsSchema } from '/js/project/data/schemas/GlobalBuildingsSchema.js';
+import { GunCursorSchema } from '/js/project/data/schemas/GunCursorSchema.js';
+import { generateKeyStaffSchemas } from '/js/project/data/schemas/KeyStaffSchema.js';
+import { generateMarketplaceSchemas } from '/js/project/data/schemas/MarketPlaceSchema.js';
+import { ResourcesResupplySchema } from '/js/project/data/schemas/ResourcesResupplySchema.js';
+import { SpeciesBarSchema } from '/js/project/data/schemas/SpeciesBarSchema.js';
+import { StoryMissionsSchema } from '/js/project/data/schemas/StoryMissionsSchema.js';
+import { UISchema } from '/js/project/data/schemas/UISchema.js';
+import { UpgradesSchema } from '/js/project/data/schemas/UpgradesSchema.js';
+import { UrgentObjectivesSchema } from '/js/project/data/schemas/UrgentObjectivesSchema.js';
+import { VehiclesSchema } from '/js/project/data/schemas/VehiclesSchema.js';
+import { EggClutchSchema } from '/js/project/modules/eggClutch/data/EggClutchSchema.js';
+import { GenomeLibrarySchema } from '/js/project/modules/genomeLibrary/data/GenomeLibrarySchema.js';
+import { HelpSchema } from '/js/project/modules/help/data/HelpSchema.js';
+import { generateHoverTooltipSchemas } from '/js/project/modules/hoverTooltip/data/HoverTooltipSchema.js';
+import { BlueprintCreationSchema } from '/js/project/modules/hud/data/BlueprintCreationSchema.js';
+import { BuildMenuSchema } from '/js/project/modules/hud/data/BuildMenuSchema.js';
+import { ColorPickerSchema, EditingObjectsCustomiseSchema, EditingObjectsSchema } from '/js/project/modules/hud/data/EditingObjectsSchema.js';
+import { GridSettingsSchema } from '/js/project/modules/hud/data/GridSettingsSchema.js';
+import { HUDSchema } from '/js/project/modules/hud/data/HUDSchema.js';
+import { MultiSelectSettingsSchema, SceneryGroupSettingsSchema } from '/js/project/modules/hud/data/MultiSelectSettingsSchema.js';
+import { PlacementSettingsSchema } from '/js/project/modules/hud/data/PlacementSettingsSchema.js';
+import { SubMenuSchema } from '/js/project/modules/hud/data/SubMenuSchema.js';
+import { HUDModule } from '/js/project/modules/hud/HUDModule.js';
+import { TransportSchema } from '/js/project/modules/infoPanel/data/TransportSchema.js';
+import { ManagementSchema } from '/js/project/modules/management/data/ManagementSchema.js';
+import { WorkshopSchema } from '/js/project/modules/workshop/data/WorkshopSchema.js';
+import { WorldMapSchema } from '/js/project/modules/worldMap/data/WorldMapSchema.js';
+import { MapGeneratorSchema } from '/js/project/data/schemas/MapGeneratorSchema.js';
+import { SaveLoadSchema } from '/js/project/modules/saveLoad/data/SaveLoadSchema.js';
+import { DLCSchema } from '/js/project/data/schemas/DLCSchema.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+import * as CampaignUtil from '/js/project/utils/CampaignUtil.js';
+import { SettingsSchema } from '/js/project/modules/settings/data/SettingsSchema.js';
+import { generateTechTreeSchemas } from '/js/project/data/schemas/TechTreeSchema.js';
+import { BASE_PATH } from '/js/config/LocalisationConfig.js';
+import { RehabilitationSchema } from '/js/project/modules/rehabilitations/data/RehabilitationSchema.js';
+import { RescueSitesSchema } from '/js/project/data/schemas/RescueSiteSchema.js';
+import { NegotiationSchema } from '/js/project/modules/negotiation/data/NegotiationSchema.js';
+FontConfig;
+Engine;
+System;
+DataStore;
+Input;
+Localisation;
+AccentColorUtil;
+FontUtil;
+CampaignUtil;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DataStore.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    await loadCSS('project/Shared');
+    if (Engine.isCoherentPlayer()) {
+        await import('/js/common/debug/DebugToolImports.js');
+        await Localisation.loadLocFiles('BuildingMode', 'Buildings', 'BuildingsPanel', 'Blueprints', 'CaptureMode', 'Characters', 'ChooseIsland', 'Complexity', 'Contracts', 'Demolish', 'DinosaurInfo', 'DinosaurNames', 'Disease', 'ExpeditionMap', 'FrontEnd', 'GeneSplicer', 'GUI', 'GunCursor', 'Help', 'HUD', 'IngenDatabase', 'KeyStaff', 'KeyStaffNames', 'Laboratory', 'Management', 'MapGenerator', 'Marketplace', 'Missions', 'NarrativeEvents', 'NeroStrings', 'Notifications', 'OptionsMenu', 'OverlayMap', 'ParkOverview', 'PhotoMode', 'Research', 'ShortcutModal', 'StaffManagement', 'Tasks', 'TechTree', 'Vehicles', 'Workshop');
+        Localisation.setLocalisationPath("./localisationCPDLCRebirth/");
+        await Localisation.loadLocFiles('Assignments', 'GeneSplicer', 'Rebirth_HUD', 'Rebirth_WorldMap', 'Rebirth_Notifications');
+        Localisation.setLocalisationPath("./localisationCPDLC5/");
+        await Localisation.loadLocFiles('DLC5_Rehabilitations', 'Expansion2_FrontEnd', 'DLC5_Buildings');
+        Localisation.setLocalisationPath(BASE_PATH);
+        window.onkeydown = function (e) {
+        };
+        generateBuildingSchemas();
+        generateHoverTooltipSchemas();
+        generateKeyStaffSchemas();
+        generateMarketplaceSchemas();
+        generateTechTreeSchemas();
+        generateFromSchemaFragment(GlobalBuildingsSchema);
+        generateFromSchemaFragment(BuildMenuSchema);
+        generateFromSchemaFragment(DinosaurSchema);
+        generateFromSchemaFragment(DigSitesSchema);
+        generateFromSchemaFragment(RescueSitesSchema);
+        generateFromSchemaFragment(EditingObjectsSchema);
+        generateFromSchemaFragment(EditingObjectsCustomiseSchema);
+        generateFromSchemaFragment(ColorPickerSchema);
+        generateFromSchemaFragment(GridSettingsSchema);
+        generateFromSchemaFragment(HUDSchema);
+        generateFromSchemaFragment(VehiclesSchema);
+        generateFromSchemaFragment(HelpSchema);
+        generateFromSchemaFragment(ManagementSchema);
+        generateFromSchemaFragment(MultiSelectSettingsSchema);
+        generateFromSchemaFragment(TransportSchema);
+        generateFromSchemaFragment(StoryMissionsSchema);
+        generateFromSchemaFragment(UrgentObjectivesSchema);
+        generateFromSchemaFragment(ContractsSchema);
+        generateFromSchemaFragment(PlacementSettingsSchema);
+        generateFromSchemaFragment(SubMenuSchema);
+        generateFromSchemaFragment(FossilsSchema);
+        generateFromSchemaFragment(GenomeLibrarySchema);
+        generateFromSchemaFragment(EggClutchSchema);
+        generateFromSchemaFragment(UISchema);
+        generateFromSchemaFragment(WorldMapSchema);
+        generateFromSchemaFragment(SpeciesBarSchema);
+        generateFromSchemaFragment(FactionsSchema);
+        generateFromSchemaFragment(SceneryGroupSettingsSchema);
+        generateFromSchemaFragment(BuildRequirementsSchema);
+        generateFromSchemaFragment(UpgradesSchema);
+        generateFromSchemaFragment(ResourcesResupplySchema);
+        generateFromSchemaFragment(GunCursorSchema);
+        generateFromSchemaFragment(CommandsBarSchema);
+        generateFromSchemaFragment(BlueprintCreationSchema);
+        generateFromSchemaFragment(WorkshopSchema);
+        generateFromSchemaFragment(ComplexitySchema);
+        generateFromSchemaFragment(MapGeneratorSchema);
+        generateFromSchemaFragment(SaveLoadSchema);
+        generateFromSchemaFragment(DLCSchema);
+        generateFromSchemaFragment(SettingsSchema);
+        generateFromSchemaFragment(RehabilitationSchema);
+        generateFromSchemaFragment(NegotiationSchema);
+    }
+    preact.render(preact.h(HUDModule, null), document.body);
+});
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiSFVEQXBwLmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4vLi4vVUlTb3VyY2Uvc3JjL3RzL3Byb2plY3QvYXBwcy9IVURBcHAudHN4Il0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE9BQU8sS0FBSyxTQUFTLE1BQU0sOEJBQThCLENBQUM7QUFDMUQsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssS0FBSyxNQUFNLDBCQUEwQixDQUFDO0FBQ2xELE9BQU8sS0FBSyxZQUFZLE1BQU0saUNBQWlDLENBQUM7QUFDaEUsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sRUFBRSwwQkFBMEIsRUFBRSxNQUFNLCtCQUErQixDQUFDO0FBQzNFLE9BQU8sS0FBSyxNQUFNLE1BQU0sMEJBQTBCLENBQUM7QUFDbkQsT0FBTyxFQUFFLE9BQU8sRUFBRSxNQUFNLDRCQUE0QixDQUFDO0FBQ3JELE9BQU8sS0FBSyxVQUFVLE1BQU0sMEJBQTBCLENBQUM7QUFDdkQsT0FBTyxFQUFFLHVCQUF1QixFQUFFLE1BQU0sNkNBQTZDLENBQUM7QUFDdEYsT0FBTyxFQUFFLHVCQUF1QixFQUFFLE1BQU0scURBQXFELENBQUM7QUFDOUYsT0FBTyxFQUFFLGlCQUFpQixFQUFFLE1BQU0sOENBQThDLENBQUM7QUFDakYsT0FBTyxFQUFFLGdCQUFnQixFQUFFLE1BQU0sOENBQThDLENBQUM7QUFDaEYsT0FBTyxFQUFFLGVBQWUsRUFBRSxNQUFNLDZDQUE2QyxDQUFDO0FBQzlFLE9BQU8sRUFBRSxjQUFjLEVBQUUsTUFBTSw0Q0FBNEMsQ0FBQztBQUM1RSxPQUFPLEVBQUUsY0FBYyxFQUFFLE1BQU0sNENBQTRDLENBQUM7QUFDNUUsT0FBTyxFQUFFLGNBQWMsRUFBRSxNQUFNLDRDQUE0QyxDQUFDO0FBQzVFLE9BQU8sRUFBRSxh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
+--- IMPORTS ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { generateBuildingSchemas } from '/js/project/data/schemas/BuildingsSchema.js';
+import { BuildRequirementsSchema } from '/js/project/data/schemas/BuildRequirementsSchema.js';
+import { CommandsBarSchema } from '/js/project/data/schemas/CommandBarSchema.js';
+import { ComplexitySchema } from '/js/project/data/schemas/ComplexitySchema.js';
+import { ContractsSchema } from '/js/project/data/schemas/ContractsSchema.js';
+import { DigSitesSchema } from '/js/project/data/schemas/DigSitesSchema.js';
+import { DinosaurSchema } from '/js/project/data/schemas/DinosaurSchema.js';
+import { FactionsSchema } from '/js/project/data/schemas/FactionsSchema.js';
+import { FossilsSchema } from '/js/project/data/schemas/FossilsSchema.js';
+import { GlobalBuildingsSchema } from '/js/project/data/schemas/GlobalBuildingsSchema.js';
+import { GunCursorSchema } from '/js/project/data/schemas/GunCursorSchema.js';
+import { generateKeyStaffSchemas } from '/js/project/data/schemas/KeyStaffSchema.js';
+import { generateMarketplaceSchemas } from '/js/project/data/schemas/MarketPlaceSchema.js';
+import { ResourcesResupplySchema } from '/js/project/data/schemas/ResourcesResupplySchema.js';
+import { SpeciesBarSchema } from '/js/project/data/schemas/SpeciesBarSchema.js';
+import { StoryMissionsSchema } from '/js/project/data/schemas/StoryMissionsSchema.js';
+import { UISchema } from '/js/project/data/schemas/UISchema.js';
+import { UpgradesSchema } from '/js/project/data/schemas/UpgradesSchema.js';
+import { UrgentObjectivesSchema } from '/js/project/data/schemas/UrgentObjectivesSchema.js';
+import { VehiclesSchema } from '/js/project/data/schemas/VehiclesSchema.js';
+import { EggClutchSchema } from '/js/project/modules/eggClutch/data/EggClutchSchema.js';
+import { GenomeLibrarySchema } from '/js/project/modules/genomeLibrary/data/GenomeLibrarySchema.js';
+import { HelpSchema } from '/js/project/modules/help/data/HelpSchema.js';
+import { generateHoverTooltipSchemas } from '/js/project/modules/hoverTooltip/data/HoverTooltipSchema.js';
+import { BlueprintCreationSchema } from '/js/project/modules/hud/data/BlueprintCreationSchema.js';
+import { BuildMenuSchema } from '/js/project/modules/hud/data/BuildMenuSchema.js';
+import { ColorPickerSchema, EditingObjectsCustomiseSchema, EditingObjectsSchema } from '/js/project/modules/hud/data/EditingObjectsSchema.js';
+import { GridSettingsSchema } from '/js/project/modules/hud/data/GridSettingsSchema.js';
+import { HUDSchema } from '/js/project/modules/hud/data/HUDSchema.js';
+import { MultiSelectSettingsSchema, SceneryGroupSettingsSchema } from '/js/project/modules/hud/data/MultiSelectSettingsSchema.js';
+import { PlacementSettingsSchema } from '/js/project/modules/hud/data/PlacementSettingsSchema.js';
+import { SubMenuSchema } from '/js/project/modules/hud/data/SubMenuSchema.js';
+import { HUDModule } from '/js/project/modules/hud/HUDModule.js';
+import { TransportSchema } from '/js/project/modules/infoPanel/data/TransportSchema.js';
+import { ManagementSchema } from '/js/project/modules/management/data/ManagementSchema.js';
+import { WorkshopSchema } from '/js/project/modules/workshop/data/WorkshopSchema.js';
+import { WorldMapSchema } from '/js/project/modules/worldMap/data/WorldMapSchema.js';
+import { MapGeneratorSchema } from '/js/project/data/schemas/MapGeneratorSchema.js';
+import { SaveLoadSchema } from '/js/project/modules/saveLoad/data/SaveLoadSchema.js';
+import { DLCSchema } from '/js/project/data/schemas/DLCSchema.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+import * as CampaignUtil from '/js/project/utils/CampaignUtil.js';
+import { SettingsSchema } from '/js/project/modules/settings/data/SettingsSchema.js';
+import { generateTechTreeSchemas } from '/js/project/data/schemas/TechTreeSchema.js';
+import { BASE_PATH } from '/js/config/LocalisationConfig.js';
+import { RehabilitationSchema } from '/js/project/modules/rehabilitations/data/RehabilitationSchema.js';
+import { RescueSitesSchema } from '/js/project/data/schemas/RescueSiteSchema.js';
+import { NegotiationSchema } from '/js/project/modules/negotiation/data/NegotiationSchema.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(HUDModule, null), document.body);
+--- END FILE ---
+
+============================================================
+FILE: LegalApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import { Systems } from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import { loadLocFiles } from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as DivInspector from '/js/common/debug/DivInspector.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+;
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import { Legal } from '/js/project/modules/legal/LegalModule.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+FontConfig;
+AccentColorUtil;
+DivInspector;
+FontUtil;
+Engine.initialiseSystems([
+    { system: Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Systems.DataStore, initialiser: DataStore.attachToEngineReadyForSystem },
+    { system: Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+    { system: Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    await loadCSS('project/Shared');
+    if (Engine.isCoherentPlayer()) {
+        await import('/js/common/debug/DivInspector.js');
+        await loadLocFiles('LegalScreen');
+    }
+    preact.render(preact.h(Legal, null), document.body);
+});
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiTGVnYWxBcHAuanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi8uLi9VSVNvdXJjZS9zcmMvdHMvcHJvamVjdC9hcHBzL0xlZ2FsQXBwLnRzeCJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQSxPQUFPLEtBQUssU0FBUyxNQUFNLDhCQUE4QixDQUFDO0FBQzFELE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxFQUFFLE9BQU8sRUFBRSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sS0FBSyxLQUFLLE1BQU0sMEJBQTBCLENBQUM7QUFDbEQsT0FBTyxLQUFLLFlBQVksTUFBTSxpQ0FBaUMsQ0FBQztBQUNoRSxPQUFPLEVBQUUsWUFBWSxFQUFFLE1BQU0saUNBQWlDLENBQUM7QUFDL0QsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sS0FBSyxZQUFZLE1BQU0sa0NBQWtDLENBQUM7QUFDakUsT0FBTyxLQUFLLE1BQU0sTUFBTSwwQkFBMEIsQ0FBQztBQUNuRCxPQUFPLEVBQUUsT0FBTyxFQUFFLE1BQU0sNEJBQTRCLENBQUM7QUFBQSxDQUFDO0FBQ3RELE9BQU8sS0FBSyxVQUFVLE1BQU0sMEJBQTBCLENBQUM7QUFDdkQsT0FBTyxLQUFLLGVBQWUsTUFBTSxzQ0FBc0MsQ0FBQztBQUN4RSxPQUFPLEVBQUUsS0FBSyxFQUFFLE1BQU0sMENBQTBDLENBQUM7QUFDakUsT0FBTyxLQUFLLFFBQVEsTUFBTSwrQkFBK0IsQ0FBQztBQUcxRCxVQUFVLENBQUM7QUFDWCxlQUFlLENBQUM7QUFDaEIsWUFBWSxDQUFDO0FBQ2IsUUFBUSxDQUFDO0FBR1QsTUFBTSxDQUFDLGlCQUFpQixDQUN2QjtJQUNDLEVBQUUsTUFBTSxFQUFFLE9BQU8sQ0FBQyxNQUFNLEVBQUUsV0FBVyxFQUFFLE1BQU0sQ0FBQyw0QkFBNEIsRUFBRTtJQUM1RSxFQUFFLE1BQU0sRUFBRSxPQUFPLENBQUMsU0FBUyxFQUFFLFdBQVcsRUFBRSxTQUFTLENBQUMsNEJBQTRCLEVBQUU7SUFDbEYsRUFBRSxNQUFNLEVBQUUsT0FBTyxDQUFDLEtBQUssRUFBRSxXQUFXLEVBQUUsS0FBSyxDQUFDLDRCQUE0QixFQUFFO0lBQzFFLEVBQUUsTUFBTSxFQUFFLE9BQU8sQ0FBQyxZQUFZLEVBQUUsV0FBVyxFQUFFLFlBQVksQ0FBQyw0QkFBNEIsRUFBRTtJQUN4RixFQUFFLE1BQU0sRUFBRSxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7Q0FDNUUsQ0FBQyxDQUFBO0FBRUgsTUFBTSxDQUFDLFNBQVMsQ0FBQyxJQUFJLENBQUMsS0FBSyxJQUFJLEVBQUU7SUFFaEMsTUFBTSxPQUFPLENBQUMsZ0JBQWdCLENBQUMsQ0FBQztJQUNoQyxJQUFJLE1BQU0sQ0FBQyxnQkFBZ0IsRUFBRSxFQUFFLENBQUM7UUFDL0IsTUFBTSxNQUFNLENBQUMsa0NBQWtDLENBQUMsQ0FBQztRQUNqRCxNQUFNLFlBQVksQ0FBQyxhQUFhLENBQUMsQ0FBQztJQUNuQyxDQUFDO0lBRUQsTUFBTSxDQUFDLE1BQU0sQ0FBQyxTQUFDLEtBQUssT0FBRyxFQUFFLFFBQVEsQ0FBQyxJQUFJLENBQUMsQ0FBQztBQUN6QyxDQUFDLENBQUMsQ0FBQyJ9
+--- IMPORTS ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import { Systems } from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import { loadLocFiles } from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as DivInspector from '/js/common/debug/DivInspector.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import { Legal } from '/js/project/modules/legal/LegalModule.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(Legal, null), document.body);
+--- END FILE ---
+
+============================================================
+FILE: LoadingScreenApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import { Systems } from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import { loadLocFiles } from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as DivInspector from '/js/common/debug/DivInspector.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { LoadingScreen } from '/js/project/modules/loadingScreen/LoadingScreenModule.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+FontConfig;
+DivInspector;
+AccentColorUtil;
+FontUtil;
+Engine.initialiseSystems([
+    { system: Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Systems.DataStore, initialiser: DataStore.attachToEngineReadyForSystem },
+    { system: Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+    { system: Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    await loadCSS('project/Shared');
+    if (Engine.isCoherentPlayer()) {
+        await import('/js/common/debug/DivInspector.js');
+        await loadLocFiles('LoadingScreen');
+    }
+    preact.render(preact.h(LoadingScreen, null), document.body);
+});
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiTG9hZGluZ1NjcmVlbkFwcC5qcyIsInNvdXJjZVJvb3QiOiIiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uLy4uL1VJU291cmNlL3NyYy90cy9wcm9qZWN0L2FwcHMvTG9hZGluZ1NjcmVlbkFwcC50c3giXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsT0FBTyxLQUFLLFNBQVMsTUFBTSw4QkFBOEIsQ0FBQztBQUMxRCxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sRUFBRSxPQUFPLEVBQUUsTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssS0FBSyxNQUFNLDBCQUEwQixDQUFDO0FBQ2xELE9BQU8sS0FBSyxZQUFZLE1BQU0saUNBQWlDLENBQUM7QUFDaEUsT0FBTyxFQUFFLFlBQVksRUFBRSxNQUFNLGlDQUFpQyxDQUFDO0FBQy9ELE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssWUFBWSxNQUFNLGtDQUFrQyxDQUFDO0FBQ2pFLE9BQU8sS0FBSyxNQUFNLE1BQU0sMEJBQTBCLENBQUM7QUFDbkQsT0FBTyxFQUFFLE9BQU8sRUFBRSxNQUFNLDRCQUE0QixDQUFDO0FBQ3JELE9BQU8sS0FBSyxVQUFVLE1BQU0sMEJBQTBCLENBQUM7QUFDdkQsT0FBTyxFQUFFLGFBQWEsRUFBRSxNQUFNLDBEQUEwRCxDQUFDO0FBQ3pGLE9BQU8sS0FBSyxlQUFlLE1BQU0sc0NBQXNDLENBQUM7QUFDeEUsT0FBTyxLQUFLLFFBQVEsTUFBTSwrQkFBK0IsQ0FBQztBQUUxRCxVQUFVLENBQUM7QUFDWCxZQUFZLENBQUM7QUFDYixlQUFlLENBQUM7QUFDaEIsUUFBUSxDQUFDO0FBR1QsTUFBTSxDQUFDLGlCQUFpQixDQUN2QjtJQUNDLEVBQUUsTUFBTSxFQUFFLE9BQU8sQ0FBQyxNQUFNLEVBQUUsV0FBVyxFQUFFLE1BQU0sQ0FBQyw0QkFBNEIsRUFBRTtJQUM1RSxFQUFFLE1BQU0sRUFBRSxPQUFPLENBQUMsU0FBUyxFQUFFLFdBQVcsRUFBRSxTQUFTLENBQUMsNEJBQTRCLEVBQUU7SUFDbEYsRUFBRSxNQUFNLEVBQUUsT0FBTyxDQUFDLEtBQUssRUFBRSxXQUFXLEVBQUUsS0FBSyxDQUFDLDRCQUE0QixFQUFFO0lBQzFFLEVBQUUsTUFBTSxFQUFFLE9BQU8sQ0FBQyxZQUFZLEVBQUUsV0FBVyxFQUFFLFlBQVksQ0FBQyw0QkFBNEIsRUFBRTtJQUN4RixFQUFFLE1BQU0sRUFBRSxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7Q0FDNUUsQ0FBQyxDQUFBO0FBRUgsTUFBTSxDQUFDLFNBQVMsQ0FBQyxJQUFJLENBQUMsS0FBSyxJQUFJLEVBQUU7SUFFaEMsTUFBTSxPQUFPLENBQUMsZ0JBQWdCLENBQUMsQ0FBQztJQUNoQyxJQUFJLE1BQU0sQ0FBQyxnQkFBZ0IsRUFBRSxFQUFFLENBQUM7UUFDL0IsTUFBTSxNQUFNLENBQUMsa0NBQWtDLENBQUMsQ0FBQztRQUNqRCxNQUFNLFlBQVksQ0FBQyxlQUFlLENBQUMsQ0FBQztJQUNyQyxDQUFDO0lBRUQsTUFBTSxDQUFDLE1BQU0sQ0FBQyxTQUFDLGFBQWEsT0FBRyxFQUFFLFFBQVEsQ0FBQyxJQUFJLENBQUMsQ0FBQztBQUNqRCxDQUFDLENBQUMsQ0FBQyJ9
+--- IMPORTS ---
+import * as DataStore from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import { Systems } from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import { loadLocFiles } from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import * as DivInspector from '/js/common/debug/DivInspector.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import { LoadingScreen } from '/js/project/modules/loadingScreen/LoadingScreenModule.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(LoadingScreen, null), document.body);
+--- END FILE ---
+
+============================================================
+FILE: StrategyWidgetsApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DS from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { DivInspector } from '/js/common/debug/DivInspector.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import { StrategyWidgetsModule } from '/js/project/modules/strategyWidgets/StrategyWidgetsModule.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+FontConfig;
+AccentColorUtil;
+DivInspector;
+FontUtil;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DS.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    if (Engine.isCoherentPlayer()) {
+        window.onkeydown = function (e) {
+            if (Input.isTextInputOccurring())
+                return;
+        };
+        await Localisation.loadLocFiles('GUI');
+    }
+    await loadCSS('project/Shared');
+    preact.render(preact.h(StrategyWidgetsModule, null), document.body);
+});
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiU3RyYXRlZ3lXaWRnZXRzQXBwLmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4vLi4vVUlTb3VyY2Uvc3JjL3RzL3Byb2plY3QvYXBwcy9TdHJhdGVneVdpZGdldHNBcHAudHN4Il0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE9BQU8sS0FBSyxFQUFFLE1BQU0sOEJBQThCLENBQUM7QUFDbkQsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssS0FBSyxNQUFNLDBCQUEwQixDQUFDO0FBQ2xELE9BQU8sS0FBSyxZQUFZLE1BQU0saUNBQWlDLENBQUM7QUFDaEUsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEtBQUssTUFBTSxNQUFNLDJCQUEyQixDQUFDO0FBQ3BELE9BQU8sRUFBRSxZQUFZLEVBQUUsTUFBTSxrQ0FBa0MsQ0FBQztBQUVoRSxPQUFPLEtBQUssTUFBTSxNQUFNLDBCQUEwQixDQUFDO0FBQ25ELE9BQU8sRUFBRSxPQUFPLEVBQUUsTUFBTSw0QkFBNEIsQ0FBQztBQUNyRCxPQUFPLEtBQUssVUFBVSxNQUFNLDBCQUEwQixDQUFDO0FBQ3ZELE9BQU8sS0FBSyxlQUFlLE1BQU0sc0NBQXNDLENBQUM7QUFDeEUsT0FBTyxFQUFFLHFCQUFxQixFQUFFLE1BQU0sOERBQThELENBQUM7QUFDckcsT0FBTyxLQUFLLFFBQVEsTUFBTSwrQkFBK0IsQ0FBQztBQU8xRCxVQUFVLENBQUM7QUFDWCxlQUFlLENBQUM7QUFDaEIsWUFBWSxDQUFDO0FBQ2IsUUFBUSxDQUFDO0FBRVQsTUFBTSxDQUFDLGlCQUFpQixDQUFDO0lBQ3hCLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7SUFDbkYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxTQUFTLEVBQUUsV0FBVyxFQUFFLEVBQUUsQ0FBQyw0QkFBNEIsRUFBRTtJQUNsRixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLEtBQUssRUFBRSxXQUFXLEVBQUUsS0FBSyxDQUFDLDRCQUE0QixFQUFFO0lBQ2pGLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsTUFBTSxFQUFFLFdBQVcsRUFBRSxNQUFNLENBQUMsNEJBQTRCLEVBQUU7SUFDbkYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxZQUFZLEVBQUUsV0FBVyxFQUFFLFlBQVksQ0FBQyw0QkFBNEIsRUFBRTtDQUMvRixDQUFDLENBQUM7QUFHSCxNQUFNLENBQUMsU0FBUyxDQUFDLElBQUksQ0FBQyxLQUFLLElBQUksRUFBRTtJQUdoQyxJQUFJLE1BQU0sQ0FBQyxnQkFBZ0IsRUFBRSxFQUFFLENBQUM7UUFHL0IsTUFBTSxDQUFDLFNBQVMsR0FBRyxVQUFVLENBQWdCO1lBRTVDLElBQUksS0FBSyxDQUFDLG9CQUFvQixFQUFFO2dCQUMvQixPQUFPO1FBQ1QsQ0FBQyxDQUFBO1FBSUQsTUFBTSxZQUFZLENBQUMsWUFBWSxDQUM5QixLQUFLLENBQ0wsQ0FBQztJQUNILENBQUM7SUFHRCxNQUFNLE9BQU8sQ0FBQyxnQkFBZ0IsQ0FBQyxDQUFDO0lBR2hDLE1BQU0sQ0FBQyxNQUFNLENBQ1osU0FBQyxxQkFBcUIsT0FBRyxFQUN6QixRQUFRLENBQUMsSUFBSSxDQUFDLENBQUM7QUFDakIsQ0FBQyxDQUFDLENBQUMifQ==
+--- IMPORTS ---
+import * as DS from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { DivInspector } from '/js/common/debug/DivInspector.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import { StrategyWidgetsModule } from '/js/project/modules/strategyWidgets/StrategyWidgetsModule.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(StrategyWidgetsModule, null), document.body);
+--- END FILE ---
+
+============================================================
+FILE: WorkshopApp.js
+============================================================
+--- FULL SOURCE ---
+import * as DS from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { DivInspector } from '/js/common/debug/DivInspector.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import { WorkshopModule } from '/js/project/modules/workshop/WorkshopModule.js';
+import { WorkshopSchema } from '/js/project/modules/workshop/data/WorkshopSchema.js';
+import { DLCSchema } from '/js/project/data/schemas/DLCSchema.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+FontConfig;
+AccentColorUtil;
+DivInspector;
+FontUtil;
+Engine.initialiseSystems([
+    { system: Engine.Systems.System, initialiser: System.attachToEngineReadyForSystem },
+    { system: Engine.Systems.DataStore, initialiser: DS.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Input, initialiser: Input.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Player, initialiser: Player.attachToEngineReadyForSystem },
+    { system: Engine.Systems.Localisation, initialiser: Localisation.attachToEngineReadyForSystem },
+]);
+Engine.whenReady.then(async () => {
+    if (Engine.isCoherentPlayer()) {
+        window.onkeydown = function (e) {
+            if (Input.isTextInputOccurring())
+                return;
+        };
+        await Localisation.loadLocFiles('GUI', 'TermsAndConditions', 'Workshop', "Frontend", 'DinosaurNames');
+        generateFromSchemaFragment(WorkshopSchema);
+        generateFromSchemaFragment(DLCSchema);
+    }
+    await loadCSS('project/Shared');
+    preact.render(preact.h(WorkshopModule, null), document.body);
+});
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiV29ya3Nob3BBcHAuanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi8uLi9VSVNvdXJjZS9zcmMvdHMvcHJvamVjdC9hcHBzL1dvcmtzaG9wQXBwLnRzeCJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQSxPQUFPLEtBQUssRUFBRSxNQUFNLDhCQUE4QixDQUFDO0FBQ25ELE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxLQUFLLEtBQUssTUFBTSwwQkFBMEIsQ0FBQztBQUNsRCxPQUFPLEtBQUssWUFBWSxNQUFNLGlDQUFpQyxDQUFDO0FBQ2hFLE9BQU8sS0FBSyxNQUFNLE1BQU0sMkJBQTJCLENBQUM7QUFDcEQsT0FBTyxLQUFLLE1BQU0sTUFBTSwyQkFBMkIsQ0FBQztBQUNwRCxPQUFPLEVBQUUsWUFBWSxFQUFFLE1BQU0sa0NBQWtDLENBQUM7QUFDaEUsT0FBTyxFQUFFLDBCQUEwQixFQUFFLE1BQU0sK0JBQStCLENBQUM7QUFDM0UsT0FBTyxLQUFLLE1BQU0sTUFBTSwwQkFBMEIsQ0FBQztBQUNuRCxPQUFPLEVBQUUsT0FBTyxFQUFFLE1BQU0sNEJBQTRCLENBQUM7QUFDckQsT0FBTyxLQUFLLFVBQVUsTUFBTSwwQkFBMEIsQ0FBQztBQUN2RCxPQUFPLEtBQUssZUFBZSxNQUFNLHNDQUFzQyxDQUFDO0FBQ3hFLE9BQU8sRUFBRSxjQUFjLEVBQUUsTUFBTSxnREFBZ0QsQ0FBQztBQUNoRixPQUFPLEVBQUUsY0FBYyxFQUFFLE1BQU0scURBQXFELENBQUM7QUFDckYsT0FBTyxFQUFFLFNBQVMsRUFBRSxNQUFNLHVDQUF1QyxDQUFDO0FBQ2xFLE9BQU8sS0FBSyxRQUFRLE1BQU0sK0JBQStCLENBQUM7QUFPMUQsVUFBVSxDQUFDO0FBQ1gsZUFBZSxDQUFDO0FBQ2hCLFlBQVksQ0FBQztBQUNiLFFBQVEsQ0FBQztBQUVULE1BQU0sQ0FBQyxpQkFBaUIsQ0FBQztJQUN4QixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLE1BQU0sRUFBRSxXQUFXLEVBQUUsTUFBTSxDQUFDLDRCQUE0QixFQUFFO0lBQ25GLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsU0FBUyxFQUFFLFdBQVcsRUFBRSxFQUFFLENBQUMsNEJBQTRCLEVBQUU7SUFDbEYsRUFBRSxNQUFNLEVBQUUsTUFBTSxDQUFDLE9BQU8sQ0FBQyxLQUFLLEVBQUUsV0FBVyxFQUFFLEtBQUssQ0FBQyw0QkFBNEIsRUFBRTtJQUNqRixFQUFFLE1BQU0sRUFBRSxNQUFNLENBQUMsT0FBTyxDQUFDLE1BQU0sRUFBRSxXQUFXLEVBQUUsTUFBTSxDQUFDLDRCQUE0QixFQUFFO0lBQ25GLEVBQUUsTUFBTSxFQUFFLE1BQU0sQ0FBQyxPQUFPLENBQUMsWUFBWSxFQUFFLFdBQVcsRUFBRSxZQUFZLENBQUMsNEJBQTRCLEVBQUU7Q0FDL0YsQ0FBQyxDQUFDO0FBR0gsTUFBTSxDQUFDLFNBQVMsQ0FBQyxJQUFJLENBQUMsS0FBSyxJQUFJLEVBQUU7SUFHaEMsSUFBSSxNQUFNLENBQUMsZ0JBQWdCLEVBQUUsRUFBRSxDQUFDO1FBRy9CLE1BQU0sQ0FBQyxTQUFTLEdBQUcsVUFBVSxDQUFnQjtZQUU1QyxJQUFJLEtBQUssQ0FBQyxvQkFBb0IsRUFBRTtnQkFDL0IsT0FBTztRQUNULENBQUMsQ0FBQTtRQUdELE1BQU0sWUFBWSxDQUFDLFlBQVksQ0FDOUIsS0FBSyxFQUNMLG9CQUFvQixFQUNwQixVQUFVLEVBQ1YsVUFBVSxFQUNWLGVBQWUsQ0FDZixDQUFDO1FBR0YsMEJBQTBCLENBQUMsY0FBYyxDQUFDLENBQUM7UUFDM0MsMEJBQTBCLENBQUMsU0FBUyxDQUFDLENBQUM7SUFDdkMsQ0FBQztJQUdELE1BQU0sT0FBTyxDQUFDLGdCQUFnQixDQUFDLENBQUM7SUFHaEMsTUFBTSxDQUFDLE1BQU0sQ0FDWixTQUFDLGNBQWMsT0FBRyxFQUNsQixRQUFRLENBQUMsSUFBSSxDQUFDLENBQUM7QUFDakIsQ0FBQyxDQUFDLENBQUMifQ==
+--- IMPORTS ---
+import * as DS from '/js/common/core/DataStore.js';
+import * as Engine from '/js/common/core/Engine.js';
+import * as Input from '/js/common/core/Input.js';
+import * as Localisation from '/js/common/core/Localisation.js';
+import * as Player from '/js/common/core/Player.js';
+import * as System from '/js/common/core/System.js';
+import { DivInspector } from '/js/common/debug/DivInspector.js';
+import { generateFromSchemaFragment } from '/js/common/debug/DummyData.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+import * as FontConfig from '/js/config/FontConfig.js';
+import * as AccentColorUtil from '/js/project/utils/AccentColorUtil.js';
+import { WorkshopModule } from '/js/project/modules/workshop/WorkshopModule.js';
+import { WorkshopSchema } from '/js/project/modules/workshop/data/WorkshopSchema.js';
+import { DLCSchema } from '/js/project/data/schemas/DLCSchema.js';
+import * as FontUtil from '/js/project/utils/FontUtil.js';
+await loadCSS('project/Shared');
+preact.render(preact.h(WorkshopModule, null), document.body);
+--- END FILE ---
