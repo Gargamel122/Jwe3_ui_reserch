@@ -1,0 +1,859 @@
+﻿JWE3 VISUAL COMPONENTS SOURCE
+Date: 12/14/2026 14:44:21
+
+
+===== js\common\components\ButtonBehaviour.js =====
+import * as Audio from '/js/common/core/Audio.js';
+import * as Focus from '/js/common/core/Focus.js';
+import * as Input from '/js/common/core/Input.js';
+import { InputMethod, InputName } from '/js/common/core/InputTypes.js';
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import { isLeftClick } from '/js/common/util/MouseButton.js';
+import * as ButtonUtil from '/js/project/utils/ButtonUtil.js';
+import { IsElementUnderCursor } from '/js/common/util/MouseUtil.js';
+export class ButtonBehaviour extends preact.Component {
+    _timeoutID = -1;
+    static defaultProps = {
+        focused: false,
+        disabled: false,
+        ignoreHiddenAudio: false,
+        toggled: false,
+        toggleable: false,
+        selectOnPress: false,
+        inputName: InputName.Select,
+        componentName: 'Button',
+    };
+    render(props, state) {
+        let { disabled, focused, toggled, modifiers } = props;
+        let hover = state.hover && (props.ignoreHover != true);
+        let down = state.down;
+        let classes = classNames(modifiers, { disabled, focused, toggled, hover, down });
+        if (props.topLayerClassName != undefined) {
+            return (preact.h("div", { className: classNames(props.rootClassName, classes), onClick: this.onClick, onMouseDown: this.onMouseDown, onMouseEnter: this.onMouseEnter, onMouseLeave: this.onMouseLeave, onAnimationEnd: props.onAnimationEnded },
+                preact.h("div", { className: classNames(props.topLayerClassName, classes) }, props.children)));
+        }
+        else {
+            return (preact.h("div", { onClick: this.onClick, onMouseDown: this.onMouseDown, onMouseEnter: this.onMouseEnter, onMouseLeave: this.onMouseLeave, onAnimationEnd: props.onAnimationEnded, className: classNames(props.rootClassName, classes) }, props.children));
+        }
+    }
+    componentDidMount() {
+        if (this.props.shortcutControlContextID) {
+            Focus.onUnhandledInput.add(this.onUnhandledInput);
+        }
+    }
+    componentWillUnmount() {
+        if (this.props.shortcutControlContextID) {
+            Focus.onUnhandledInput.remove(this.onUnhandledInput);
+        }
+        clearTimeout(this._timeoutID);
+        document.removeEventListener('mousemove', this.onMouseMove);
+    }
+    componentDidUpdate(oldProps) {
+        if (oldProps.shortcutControlContextID != this.props.shortcutControlContextID) {
+            Focus.onUnhandledInput.remove(this.onUnhandledInput);
+            if (this.props.shortcutControlContextID) {
+                Focus.onUnhandledInput.add(this.onUnhandledInput);
+            }
+        }
+    }
+    handleInput(e) {
+        if (e.inputName == this.props.inputName && e.button && e.button.isPressed()) {
+            return this.performPreSelect();
+        }
+        return false;
+    }
+    performPreSelect = () => {
+        if (this.props.disabled) {
+            if (!this.props.ignoreHiddenAudio) {
+                Audio.onAction(this, "selectDisabled", this.props.outcome);
+            }
+            return false;
+        }
+        if (this.props.selectDelay) {
+            if (ButtonUtil.restrictSelect(this.props.selectDelay)) {
+                this.setState({ down: true });
+                this.props.onPreSelect?.(this.props.userData);
+                this._timeoutID = setTimeout(this.performSelect, this.props.selectDelay);
+                return true;
+            }
+        }
+        return this.performSelect();
+    };
+    performSelect = () => {
+        if (ButtonUtil.isSelectRestricted()) {
+            return true;
+        }
+        this.setState({ down: false });
+        if (this.props.disabled) {
+            Audio.onAction(this, "selectDisabled", this.props.outcome);
+        }
+        else {
+            if (this.props.toggleable && (this.props.onToggle || this.props.onSelect)) {
+                Audio.onAction(this, this.props.toggled ? "toggleOff" : "toggleOn", this.props.outcome);
+                this.props.onToggle?.(!this.props.toggled, this.props.userData);
+                this.props.onSelect?.(this.props.userData);
+                return true;
+            }
+            else if (this.props.onSelect) {
+                Audio.onAction(this, "select", this.props.outcome);
+                this.props.onSelect(this.props.userData);
+                return true;
+            }
+        }
+        return false;
+    };
+    onUnhandledInput = (e) => {
+        if (this.context.visible !== false && e.controlContextID == this.props.shortcutControlContextID)
+            return this.handleInput(e);
+        return false;
+    };
+    onClick = (e) => {
+        if (!isLeftClick(e.button))
+            return;
+        if (!this.state.down)
+            return;
+        this.setState({ down: false });
+        if (this.props.selectOnPress == false) {
+            this.performSelect();
+        }
+    };
+    onMouseDown = (e) => {
+        if (!isLeftClick(e.button))
+            return;
+        if (e.defaultPrevented)
+            return;
+        this.setState({ down: true });
+        if (this.props.disabled)
+            return;
+        if (this.props.onPress || this.props.onSelect || this.props.onToggle) {
+            Audio.onAction(this, "press", this.props.outcome);
+            this.props.onPress?.(this.props.userData);
+            if (this.props.selectOnPress) {
+                this.performSelect();
+            }
+        }
+    };
+    onMouseEnter = () => {
+        if (Input.getInputMethod() != InputMethod.MouseAndKeyboard)
+            return;
+        this.setState({ hover: true });
+        if (this.props.disabled) {
+            Audio.onAction(this, "hoverDisabled", this.props.outcome);
+        }
+        else if (this.props.onSelect || this.props.onToggle) {
+            Audio.onAction(this, "hover", this.props.outcome);
+        }
+        else {
+            Audio.onAction(this, "hover_NoneSelectableButton", this.props.outcome);
+        }
+        document.addEventListener('mousemove', this.onMouseMove);
+        this.props.onHover?.(this.props.userData);
+    };
+    onMouseLeave = () => {
+        document.removeEventListener('mousemove', this.onMouseMove);
+        this.setState({ hover: false, down: false });
+        this.props.onLeave?.(this.props.userData);
+    };
+    onMouseMove = (e) => {
+        if (!IsElementUnderCursor(e, this.base)) {
+            this.onMouseLeave();
+        }
+    };
+}
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiQnV0dG9uQmVoYXZpb3VyLmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4vLi4vVUlTb3VyY2Uvc3JjL3RzL2NvbW1vbi9jb21wb25lbnRzL0J1dHRvbkJlaGF2aW91ci50c3giXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsT0FBTyxLQUFLLEtBQUssTUFBTSwwQkFBMEIsQ0FBQztBQUNsRCxPQUFPLEtBQUssS0FBSyxNQUFNLDBCQUEwQixDQUFDO0FBQ2xELE9BQU8sS0FBSyxLQUFLLE1BQU0sMEJBQTBCLENBQUM7QUFDbEQsT0FBTyxFQUFjLFdBQVcsRUFBRSxTQUFTLEVBQUUsTUFBTSwrQkFBK0IsQ0FBQztBQUNuRixPQUFPLEVBQUUsVUFBVSxFQUFFLE1BQU0sOEJBQThCLENBQUM7QUFDMUQsT0FBTyxLQUFLLE1BQU0sTUFBTSwwQkFBMEIsQ0FBQztBQUNuRCxPQUFPLEVBQUUsV0FBVyxFQUFFLE1BQU0sZ0NBQWdDLENBQUM7QUFFN0QsT0FBTyxLQUFLLFVBQVUsTUFBTSxpQ0FBaUMsQ0FBQztBQUc5RCxPQUFPLEVBQUUsb0JBQW9CLEVBQUUsTUFBTSw4QkFBOEIsQ0FBQTtBQW1EbkUsTUFBTSxPQUFPLGVBQWdCLFNBQVEsTUFBTSxDQUFDLFNBQXVCO0lBRTFELFVBQVUsR0FBRyxDQUFDLENBQUMsQ0FBQztJQUV4QixNQUFNLENBQVUsWUFBWSxHQUFHO1FBQzlCLE9BQU8sRUFBRSxLQUFLO1FBQ2QsUUFBUSxFQUFFLEtBQUs7UUFDZixpQkFBaUIsRUFBRSxLQUFLO1FBQ3hCLE9BQU8sRUFBRSxLQUFLO1FBQ2QsVUFBVSxFQUFFLEtBQUs7UUFDakIsYUFBYSxFQUFFLEtBQUs7UUFDcEIsU0FBUyxFQUFFLFNBQVMsQ0FBQyxNQUFNO1FBQzNCLGFBQWEsRUFBRSxRQUFRO0tBQ3ZCLENBQUE7SUFFRCxNQUFNLENBQUMsS0FBWSxFQUFFLEtBQVk7UUFFaEMsSUFBSSxFQUFFLFFBQVEsRUFBRSxPQUFPLEVBQUUsT0FBTyxFQUFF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
+
+===== js\common\components\ClickableIcon.js =====
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+export class ClickableIcon extends preact.Component {
+    render(props, state, context) {
+        return (preact.h("div", { style: { backgroundImage: `url(${props.src})` }, className: classNames('Icon_root', context.theme, props.rootClassName, props.modifiers, { hover: state.hover }), onClick: this.onClick, onMouseOver: this.onMouseOver, onMouseOut: this.onMouseOut }));
+    }
+    onClick = () => {
+        this.props.onClick?.();
+    };
+    onMouseOver = () => {
+        this.setState({ hover: true });
+    };
+    onMouseOut = () => {
+        this.setState({ hover: false });
+    };
+}
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiQ2xpY2thYmxlSWNvbi5qcyIsInNvdXJjZVJvb3QiOiIiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uLy4uL1VJU291cmNlL3NyYy90cy9jb21tb24vY29tcG9uZW50cy9DbGlja2FibGVJY29uLnRzeCJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQSxPQUFPLEVBQUUsVUFBVSxFQUFFLE1BQU0sOEJBQThCLENBQUM7QUFLMUQsT0FBTyxLQUFLLE1BQU0sTUFBTSwwQkFBMEIsQ0FBQztBQWVuRCxNQUFNLE9BQU8sYUFBYyxTQUFRLE1BQU0sQ0FBQyxTQUF1QjtJQUVoRSxNQUFNLENBQUMsS0FBWSxFQUFFLEtBQVksRUFBRSxPQUFZO1FBRTlDLE9BQU8sQ0FDTixrQkFDQyxLQUFLLEVBQUUsRUFBRSxlQUFlLEVBQUUsT0FBTyxLQUFLLENBQUMsR0FBRyxHQUFHLEVBQUUsRUFDL0MsU0FBUyxFQUFFLFVBQVUsQ0FBQyxXQUFXLEVBQUUsT0FBTyxDQUFDLEtBQUssRUFBRSxLQUFLLENBQUMsYUFBYSxFQUFFLEtBQUssQ0FBQyxTQUFTLEVBQUUsRUFBRSxLQUFLLEVBQUUsS0FBSyxDQUFDLEtBQUssRUFBRSxDQUFDLEVBQy9HLE9BQU8sRUFBRSxJQUFJLENBQUMsT0FBTyxFQUNyQixXQUFXLEVBQUUsSUFBSSxDQUFDLFdBQVcsRUFDN0IsVUFBVSxFQUFFLElBQUksQ0FBQyxVQUFVLEdBQzFCLENBQ0YsQ0FBQztJQUNILENBQUM7SUFFTyxPQUFPLEdBQUcsR0FBRyxFQUFFO1FBRXRCLElBQUksQ0FBQyxLQUFLLENBQUMsT0FBTyxFQUFFLEVBQUUsQ0FBQztJQUN4QixDQUFDLENBQUE7SUFFTyxXQUFXLEdBQUcsR0FBRyxFQUFFO1FBRTFCLElBQUksQ0FBQyxRQUFRLENBQUMsRUFBRSxLQUFLLEVBQUUsSUFBSSxFQUFFLENBQUMsQ0FBQztJQUNoQyxDQUFDLENBQUE7SUFFTyxVQUFVLEdBQUcsR0FBRyxFQUFFO1FBRXpCLElBQUksQ0FBQyxRQUFRLENBQUMsRUFBRSxLQUFLLEVBQUUsS0FBSyxFQUFFLENBQUMsQ0FBQztJQUNqQyxDQUFDLENBQUE7Q0FDRCJ9
+
+===== js\common\components\Icon.js =====
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+loadCSS('project/components/Icon');
+export class Icon extends preact.Component {
+    render(props, state, context) {
+        if (!props.src)
+            console.error('Icon (' + classNames(props.rootClassName, props.modifiers) + ') has a null or undefined url');
+        return (preact.h("div", { style: { backgroundImage: props.src ? `url(${props.src})` : 'none' }, className: classNames('Icon_root', context.theme, props.rootClassName, props.modifiers) }, props.children));
+    }
+}
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiSWNvbi5qcyIsInNvdXJjZVJvb3QiOiIiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uLy4uL1VJU291cmNlL3NyYy90cy9jb21tb24vY29tcG9uZW50cy9JY29uLnRzeCJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQSxPQUFPLEVBQUUsVUFBVSxFQUFFLE1BQU0sOEJBQThCLENBQUM7QUFDMUQsT0FBTyxLQUFLLE1BQU0sTUFBTSwwQkFBMEIsQ0FBQztBQUNuRCxPQUFPLEVBQUUsT0FBTyxFQUFFLE1BQU0sNEJBQTRCLENBQUM7QUFFckQsT0FBTyxDQUFDLHlCQUF5QixDQUFDLENBQUM7QUFNbkMsTUFBTSxPQUFPLElBQUssU0FBUSxNQUFNLENBQUMsU0FBb0I7SUFFcEQsTUFBTSxDQUFDLEtBQVksRUFBRSxLQUFTLEVBQUUsT0FBWTtRQUUzQyxJQUFJLENBQUMsS0FBSyxDQUFDLEdBQUc7WUFDYixPQUFPLENBQUMsS0FBSyxDQUFDLFFBQVEsR0FBRyxVQUFVLENBQUMsS0FBSyxDQUFDLGFBQWEsRUFBRSxLQUFLLENBQUMsU0FBUyxDQUFDLEdBQUcsK0JBQStCLENBQUMsQ0FBQztRQUU5RyxPQUFPLENBQ04sa0JBQ0MsS0FBSyxFQUFFLEVBQUUsZUFBZSxFQUFFLEtBQUssQ0FBQyxHQUFHLENBQUMsQ0FBQyxDQUFDLE9BQU8sS0FBSyxDQUFDLEdBQUcsR0FBRyxDQUFDLENBQUMsQ0FBQyxNQUFNLEVBQUUsRUFDcEUsU0FBUyxFQUFFLFVBQVUsQ0FBQyxXQUFXLEVBQUUsT0FBTyxDQUFDLEtBQUssRUFBRSxLQUFLLENBQUMsYUFBYSxFQUFFLEtBQUssQ0FBQyxTQUFTLENBQUMsSUFFdEYsS0FBSyxDQUFDLFFBQVEsQ0FDVixDQUNOLENBQUM7SUFDSCxDQUFDO0NBQ0QifQ==
+
+===== js\common\components\Layer.js =====
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+loadCSS('project/components/Layer');
+var _key = 1;
+export class Layer extends preact.Component {
+    _layerElement;
+    _backgroundElement;
+    _childElements = [];
+    _layerCollection;
+    componentWillMount(props) {
+        this._layerCollection = document.getElementsByClassName('LayerCollection')?.item(0);
+        if (!this._layerCollection) {
+            this._layerCollection = document.createElement('div');
+            this._layerCollection.classList.add('LayerCollection');
+            this._layerCollection.style.position = 'absolute';
+            document.body.appendChild(this._layerCollection);
+        }
+        this._layerElement = document.createElement('div');
+        this._layerElement.className = classNames('Layer_root', props.rootClassName, props.modifiers);
+        this._layerElement.setAttribute('key', String(_key++));
+        this.setLayerElementPriority(this._layerCollection, this._layerElement, this.props.layerPriority);
+        this._backgroundElement = document.createElement('div');
+        this._backgroundElement.onmousedown = this.onMouseDownBackground;
+        this._backgroundElement.classList.add('Layer_background');
+        this._backgroundElement.classList.add((this.props.darkenBackground ? 'darken' : ''));
+        this._backgroundElement.classList.add((this.props.dimmBackground ? 'dimmed' : ''));
+        (this.props.onMouseDownBackground || this.props.blockPointerEvents)
+            && this._backgroundElement.classList.add('blockPointerEvents');
+        this._layerElement.appendChild(this._backgroundElement);
+    }
+    componentDidMount() {
+        if (this._layerCollection) {
+            if (document.body.lastChild != this._layerCollection) {
+                document.body.removeChild(this._layerCollection);
+                document.body.appendChild(this._layerCollection);
+            }
+        }
+    }
+    componentWillUnmount() {
+        this._layerElement.parentElement?.removeChild(this._layerElement);
+        for (let i = 0; i < this._childElements.length; i++) {
+            let childElement = this._childElements[i];
+            if (childElement) {
+                preact.render(null, childElement, childElement);
+            }
+        }
+        this._childElements = [];
+        if (this._layerCollection?.childElementCount == 0) {
+            this._layerCollection.parentElement?.removeChild(this._layerCollection);
+        }
+    }
+    componentWillReceiveProps(newProps) {
+        if (this._backgroundElement) {
+            if (newProps.darkenBackground != this.props.darkenBackground) {
+                this.props.darkenBackground ?
+                    this._backgroundElement.classList.remove('darken') :
+                    this._backgroundElement.classList.add('darken');
+            }
+            if (newProps.dimmBackground != this.props.dimmBackground) {
+                this.props.dimmBackground ?
+                    this._backgroundElement.classList.remove('dimmed') :
+                    this._backgroundElement.classList.add('dimmed');
+            }
+            (newProps.onMouseDownBackground || newProps.blockPointerEvents)
+                ? this._backgroundElement.classList.add('blockPointerEvents')
+                : this._backgroundElement.classList.remove('blockPointerEvents');
+        }
+        if (newProps.modifiers != this.props.modifiers || newProps.rootClassName != this.props.rootClassName) {
+            if (this._layerElement != undefined) {
+                this._layerElement.className = classNames('Layer_root', newProps.rootClassName, newProps.modifiers);
+            }
+        }
+    }
+    render(props) {
+        let children = props.children || [];
+        for (let i = 0; i < children.length; i++) {
+            this._childElements[i] = preact.render(children[i], this._layerElement, this._childElements[i], this.context);
+        }
+        while (this._childElements.length > children.length) {
+            let childElement = this._childElements.pop();
+            preact.render(null, childElement, childElement);
+        }
+        return null;
+    }
+    onMouseDownBackground = (e) => {
+        this.props.onMouseDownBackground?.(e);
+    };
+    setLayerElementPriority(parent, layer, priority) {
+        if (priority != undefined) {
+            layer.setAttribute('layerPriority', String(priority));
+        }
+        for (let i = 0; i < parent.children.length; ++i) {
+            const child = parent.children[i];
+            const childPriority = child.getAttribute('layerPriority');
+            if (childPriority && (priority == undefined || priority > Number(childPriority))) {
+                parent.insertBefore(layer, child);
+                return;
+            }
+        }
+        parent.appendChild(layer);
+    }
+}
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiTGF5ZXIuanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi8uLi9VSVNvdXJjZS9zcmMvdHMvY29tbW9uL2NvbXBvbmVudHMvTGF5ZXIudHN4Il0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE9BQU8sRUFBRSxVQUFVLEVBQUUsTUFBTSw4QkFBOEIsQ0FBQztBQUMxRCxPQUFPLEtBQUssTUFBTSxNQUFNLDBCQUEwQixDQUFDO0FBQ25ELE9BQU8sRUFBRSxPQUFPLEVBQUUsTUFBTSw0QkFBNEIsQ0FBQztBQWVyRCxPQUFPLENBQUMsMEJBQTBCLENBQUMsQ0FBQztBQUVwQyxJQUFJLElBQUksR0FBRyxDQUFDLENBQUM7QUFFYixNQUFNLE9BQU8sS0FBTSxTQUFRLE1BQU0sQ0FBQyxTQUFvQjtJQUU3QyxhQUFhLENBQWtCO0lBQy9CLGtCQUFrQixDQUFrQjtJQUNwQyxjQUFjLEdBQWMsRUFBRSxDQUFDO0lBQy9CLGdCQUFnQixDQUFrQjtJQUUxQyxrQkFBa0IsQ0FBQyxLQUFZO1FBRTlCLElBQUksQ0FBQyxnQkFBZ0IsR0FBRyxRQUFRLENBQUMsc0JBQXNCLENBQUMsaUJBQWlCLENBQUMsRUFBRSxJQUFJLENBQUMsQ0FBQyxDQUFtQixDQUFDO1FBQ3RHLElBQUksQ0FBQyxJQUFJLENBQUMsZ0JBQWdCLEVBQUUsQ0FBQztZQUM1QixJQUFJLENBQUMsZ0JBQWdCLEdBQUcsUUFBUSxDQUFDLGFBQWEsQ0FBQyxLQUFLLENBQUMsQ0FBQztZQUN0RCxJQUFJLENBQUMsZ0JBQWdCLENBQUMsU0FBUyxDQUFDLEdBQUcsQ0FBQyxpQkFBaUIsQ0FBQyxDQUFDO1lBQ3ZELElBQUksQ0FBQyxnQkFBZ0IsQ0FBQyxLQUFLLENBQUMsUUFBUSxHQUFHLFVBQVUsQ0FBQTtZQUNqRCxRQUFRLENBQUMsSUFBSSxDQUFDLFdBQVcsQ0FBQyxJQUFJLENBQUMsZ0JBQWdCLENBQUMsQ0FBQztRQUNsRCxDQUFDO1FBRUQsSUFBSSxDQUFDLGFBQWEsR0FBRyxRQUFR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
+
+===== js\common\components\InputIconRadialSweep.js =====
+import * as Audio from '/js/common/core/Audio.js';
+import * as Input from '/js/common/core/Input.js';
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import { radialSweepApprox } from '/js/common/util/ClipPathUtil.js';
+export class InputIconRadialSweep extends preact.Component {
+    state = {
+        inProgress: false,
+        complete: false,
+        progress: 0,
+    };
+    componentWillMount() {
+        requestAnimationFrame(this.update);
+    }
+    render(props, state) {
+        return preact.h("div", { className: classNames('InputIconRadialSweep_root', props.modifiers) },
+            preact.h("div", { className: classNames('InputIconRadialSweep_background', props.modifiers) }),
+            preact.h("div", { className: classNames('InputIconRadialSweep_foreground', props.modifiers), style: { clipPath: radialSweepApprox(state.progress) } }));
+    }
+    update = () => {
+        if (!this.base)
+            return;
+        let cc = Input.getControlContext(this.props.controlContextName);
+        if (cc) {
+            let button = cc.addButton(this.props.inputName);
+            let logicalProgress = button.getHeldProp();
+            let inProgress = this.state.inProgress;
+            let complete = this.state.complete;
+            let progress = this.state.progress;
+            if (inProgress && logicalProgress == 0.0) {
+                inProgress = false;
+                complete = false;
+                this.setState({ progress: 0 });
+            }
+            else if (inProgress && !complete && logicalProgress == 1.0) {
+                complete = true;
+            }
+            else if (logicalProgress > 0.0) {
+                inProgress = true;
+            }
+            let newProgress = Math.max(0, logicalProgress - 0.1) / 0.9;
+            let easeFunc = this.props.easeFunc ?? this.defaultEaseFunc;
+            newProgress = easeFunc(newProgress, 0, 1, 1);
+            if (inProgress && !this.state.inProgress) {
+                Audio.sendEvent("hold", 'InputIcon', "initiate");
+            }
+            if (inProgress && Math.abs(newProgress - progress) > 0.01) {
+                Audio.sendEvent("hold", 'InputIcon', "progress", '', newProgress);
+                this.setState({ progress: newProgress });
+            }
+            if (!inProgress && this.state.inProgress) {
+                if (!this.state.complete) {
+                    Audio.sendEvent("hold", 'InputIcon', "cancel");
+                }
+            }
+            if (complete && !this.state.complete) {
+                Audio.sendEvent("hold", 'InputIcon', "confirm");
+                this.setState({ progress: 1.0 });
+            }
+            this.setState({ inProgress, complete });
+        }
+        requestAnimationFrame(this.update);
+    };
+    defaultEaseFunc(t, start, delta, duration) {
+        if ((t /= duration / 2) < 1)
+            return delta / 2 * t * t + start;
+        return -delta / 2 * ((--t) * (t - 2) - 1) + start;
+    }
+}
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiSW5wdXRJY29uUmFkaWFsU3dlZXAuanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi8uLi9VSVNvdXJjZS9zcmMvdHMvY29tbW9uL2NvbXBvbmVudHMvSW5wdXRJY29uUmFkaWFsU3dlZXAudHN4Il0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUNBLE9BQU8sS0FBSyxLQUFLLE1BQU0sMEJBQTBCLENBQUM7QUFDbEQsT0FBTyxLQUFLLEtBQUssTUFBTSwwQkFBMEIsQ0FBQztBQUNsRCxPQUFPLEVBQUUsVUFBVSxFQUFFLE1BQU0sOEJBQThCLENBQUM7QUFXMUQsT0FBTyxLQUFLLE1BQU0sTUFBTSwwQkFBMEIsQ0FBQztBQUNuRCxPQUFPLEVBQUUsaUJBQWlCLEVBQUUsTUFBTSxpQ0FBaUMsQ0FBQztBQWNwRSxNQUFNLE9BQU8sb0JBQXFCLFNBQVEsTUFBTSxDQUFDLFNBQXVCO0lBRXZFLEtBQUssR0FBRztRQUNQLFVBQVUsRUFBRSxLQUFLO1FBQ2pCLFFBQVEsRUFBRSxLQUFLO1FBQ2YsUUFBUSxFQUFFLENBQUM7S0FDWCxDQUFBO0lBRUQsa0JBQWtCO1FBRWpCLHFCQUFxQixDQUFDLElBQUksQ0FBQyxNQUFNLENBQUMsQ0FBQTtJQUNuQyxDQUFDO0lBRUQsTUFBTSxDQUFDLEtBQVksRUFBRSxLQUFZO1FBRWhDLE9BQU8sa0JBQUssU0FBUyxFQUFFLFVBQVUsQ0FBQywyQkFBMkIsRUFBRSxLQUFLLENBQUMsU0FBUyxDQUFDO1lBQzlFLGtCQUFLLFNBQVMsRUFBRSxVQUFVLENBQUMsaUNBQWlDLEVBQUUsS0FBSyxDQUFDLFNBQVMsQ0FBQyxHQUFJO1lBQ2xGLGtCQUNDLFNBQVMsRUFBRSxVQUFVLENBQUMsaUNBQWlDLEVBQUUsS0FBSyxDQUFDLFNBQVMsQ0FBQyxFQUN6RSxLQUFLLEVBQUUsRUFBRSxRQUFRLEVBQUUsaUJBQWlCLENBQUMsS0FBSyxDQUFDLFFBQVEsQ0FBQyxFQUFFLEdBQ3JELENBQ0csQ0FBQTtJQUNQLENBQUM7SUFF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
+
+===== js\common\components\ScrollBar.js =====
+import { Icon } from '/js/common/components/Icon.js';
+import { ControllerExclusiveInputIcon } from '/js/common/components/InputIcon.js';
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+loadCSS('project/components/ScrollBar');
+export var Direction;
+(function (Direction) {
+    Direction[Direction["Vertical"] = 0] = "Vertical";
+    Direction[Direction["Horizontal"] = 1] = "Horizontal";
+})(Direction || (Direction = {}));
+export var Policy;
+(function (Policy) {
+    Policy[Policy["NeverShow"] = 0] = "NeverShow";
+    Policy[Policy["OnDemand"] = 1] = "OnDemand";
+    Policy[Policy["AlwaysShow"] = 2] = "AlwaysShow";
+    Policy[Policy["AlwaysPresent"] = 3] = "AlwaysPresent";
+})(Policy || (Policy = {}));
+export class ScrollBar extends preact.Component {
+    static defaultProps = {
+        min: 0,
+        minThumbSizeProp: 0,
+        thumbSizeProp: 0,
+    };
+    state = {
+        hover: false,
+        isDraggingThumb: false,
+    };
+    _thumbMouseDownProp = 0.0;
+    _storedValue = 0.0;
+    _newValue = 0.0;
+    render(props, state, context) {
+        let { direction, min, max, value, thumbSizeProp, minThumbSizeProp, modifiers, scrollTrackClassName, scrollThumbClassName } = props;
+        const { hover, isDraggingThumb } = state;
+        let ratio = (value - min) / (max - min);
+        let clampedThumbSizeProp = Math.max(thumbSizeProp, minThumbSizeProp) || 0;
+        let positionProp = ratio * (1.0 - clampedThumbSizeProp) || 0;
+        let remainderProp = 1.0 - (clampedThumbSizeProp + positionProp) || 0;
+        let isVertical = direction == Direction.Vertical;
+        const disabled = min == max;
+        const directionModifier = { vertical: isVertical, horizontal: !isVertical };
+        return (preact.h("div", { className: classNames('ScrollBar_root', modifiers, props.rootClassName, scrollTrackClassName, context.theme, directionModifier), onMouseDown: this.onTrackMouseDown, onMouseEnter: this.onMouseEnter, onMouseLeave: this.onMouseLeave },
+            preact.h("div", { className: classNames('ScrollBar_bar', modifiers, directionModifier) }),
+            preact.h("div", { style: { flex: positionProp + ' 0 0' } }),
+            preact.h("div", { className: classNames('ScrollBar_thumbGroup', directionModifier, modifiers, { disabled }), style: { flex: clampedThumbSizeProp + ' 0 0' } },
+                preact.h("div", { className: classNames('ScrollBar_thumb', modifiers, scrollThumbClassName, context.theme, directionModifier, { disabled, hover, isDraggingThumb }), onMouseDown: this.onThumbElementMouseDown },
+                    preact.h("div", { className: classNames('ScrollBar_thumbBG', modifiers, directionModifier, { disabled, hover, isDraggingThumb }) }),
+                    preact.h("div", { className: classNames('ScrollBar_thumbFG', modifiers, directionModifier, { disabled, hover, isDraggingThumb }) })),
+                preact.h(Icon, { rootClassName: 'ScrollBar_deco', src: isVertical ? 'img/decorations/ScrollBarDeco_ThumbVertical.svg' : 'img/decorations/ScrollBarDeco_ThumbHorizontal.svg', modifiers: classNames(directionModifier, 'inverse') }),
+                preact.h(Icon, { rootClassName: 'ScrollBar_deco', src: isVertical ? 'img/decorations/ScrollBarDeco_ThumbVertical.svg' : 'img/decorations/ScrollBarDeco_ThumbHorizontal.svg', modifiers: classNames(directionModifier) }),
+                props.inputIconName &&
+                    preact.h("div", { className: classNames('ScrollBar_inputCont', directionModifier) },
+                        preact.h(ControllerExclusiveInputIcon, { inputName: props.inputIconName }))),
+            preact.h("div", { style: { flex: remainderProp + ' 0 0' }, onMouseDown: this.onTrackMouseDown })));
+    }
+    getMousePosProp(event) {
+        let rect = this.base.getBoundingClientRect();
+        if (this.props.direction == Direction.Vertical) {
+            return (event.clientY - rect.top) / rect.height;
+        }
+        return (event.clientX - rect.left) / rect.width;
+    }
+    onThumbElementMouseDown = (event) => {
+        event.stopPropagation();
+        const disabled = this.props.min == this.props.max;
+        if (disabled)
+            return;
+        this.setMouseDragListeners();
+        this._thumbMouseDownProp = this.getMousePosProp(event);
+        this._storedValue = this.props.value;
+    };
+    onWindowMouseMove = (event) => {
+        if (this.state.isDraggingThumb) {
+            let { min, max, thumbSizeProp } = this.props;
+            let mousePosProp = this.getMousePosProp(event);
+            let deltaProp = mousePosProp - this._thumbMouseDownProp;
+            deltaProp /= (1.0 - thumbSizeProp);
+            this._newValue = this._storedValue + deltaProp * (max - min);
+            this._newValue = Math.max(min, Math.min(max, this._newValue));
+            requestAnimationFrame(this.commitMouseMove);
+        }
+    };
+    commitMouseMove = () => {
+        this.props.onChange?.({ value: this._newValue });
+        this.setState({});
+    };
+    onWindowMouseUp = (event) => {
+        if (this.state.isDraggingThumb) {
+            this.setState({ isDraggingThumb: false });
+            window.removeEventListener('mousemove', this.onWindowMouseMove);
+            window.removeEventListener('mouseup', this.onWindowMouseUp);
+            document.body.addEventListener('mouseleave', this.onBodyMouseLeave);
+        }
+    };
+    onBodyMouseLeave = (event) => {
+        if (this.state.isDraggingThumb) {
+            this.setState({ isDraggingThumb: false });
+            window.removeEventListener('mousemove', this.onWindowMouseMove);
+            window.removeEventListener('mouseup', this.onWindowMouseUp);
+            document.body.addEventListener('mouseleave', this.onBodyMouseLeave);
+        }
+    };
+    onTrackMouseDown = (event) => {
+        event.stopPropagation();
+        const disabled = this.props.min == this.props.max;
+        if (disabled)
+            return;
+        let mousePosProp = this.getMousePosProp(event);
+        mousePosProp = Math.max(0, mousePosProp - this.props.thumbSizeProp * 0.5);
+        mousePosProp = Math.min(mousePosProp, 1.0 - this.props.thumbSizeProp);
+        mousePosProp /= (1.0 - this.props.thumbSizeProp);
+        this._newValue = this.props.min + (this.props.max - this.props.min) * mousePosProp;
+        this.props.onChange?.({ value: this._newValue });
+        this.setMouseDragListeners();
+        this._thumbMouseDownProp = this.getMousePosProp(event);
+        this._storedValue = this._newValue;
+    };
+    onMouseEnter = () => {
+        this.setState({ hover: true });
+    };
+    onMouseLeave = () => {
+        this.setState({ hover: false });
+    };
+    setMouseDragListeners = () => {
+        window.addEventListener('mousemove', this.onWindowMouseMove);
+        window.addEventListener('mouseup', this.onWindowMouseUp);
+        document.body.addEventListener('mouseleave', this.onBodyMouseLeave);
+        this.setState({ isDraggingThumb: true });
+    };
+}
+export class VScrollBar extends preact.Component {
+    render(props) {
+        return preact.h(ScrollBar, { direction: Direction.Vertical, ...props });
+    }
+}
+export class HScrollBar extends preact.Component {
+    render(props) {
+        return preact.h(ScrollBar, { direction: Direction.Horizontal, ...props });
+    }
+}
+export class VScrollBarContainer extends preact.Component {
+    state = {
+        value: 50,
+    };
+    render() {
+        return (preact.h(VScrollBar, { rootClassName: this.props.rootClassName, modifiers: this.props.modifiers, value: this.state.value, min: 0, max: 100, thumbSizeProp: 0.5, minThumbSizeProp: 0.1, onChange: this.onChange }));
+    }
+    onChange = (e) => this.setState({ value: e.value });
+}
+export class HScrollBarContainer extends preact.Component {
+    state = {
+        value: 50,
+    };
+    render() {
+        return (preact.h(HScrollBar, { rootClassName: this.props.rootClassName, modifiers: this.props.modifiers, value: this.state.value, min: 0, max: 100, thumbSizeProp: 0.5, minThumbSizeProp: 0.1, onChange: this.onChange }));
+    }
+    onChange = (e) => this.setState({ value: e.value });
+}
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiU2Nyb2xsQmFyLmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4vLi4vVUlTb3VyY2Uvc3JjL3RzL2NvbW1vbi9jb21wb25lbnRzL1Njcm9sbEJhci50c3giXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsT0FBTyxFQUFFLElBQUksRUFBRSxNQUFNLCtCQUErQixDQUFDO0FBQ3JELE9BQU8sRUFBRSw0QkFBNEIsRUFBRSxNQUFNLG9DQUFvQyxDQUFDO0FBQ2xGLE9BQU8sRUFBRSxVQUFVLEVBQUUsTUFBTSw4QkFBOEIsQ0FBQztBQUMxRCxPQUFPLEtBQUssTUFBTSxNQUFNLDBCQUEwQixDQUFDO0FBQ25ELE9BQU8sRUFBRSxPQUFPLEVBQUUsTUFBTSw0QkFBNEIsQ0FBQztBQUVyRCxPQUFPLENBQUMsOEJBQThCLENBQUMsQ0FBQztBQUV4QyxNQUFNLENBQU4sSUFBWSxTQUlYO0FBSkQsV0FBWSxTQUFTO0lBRXBCLGlEQUFRLENBQUE7SUFDUixxREFBVSxDQUFBO0FBQ1gsQ0FBQyxFQUpXLFNBQVMsS0FBVCxTQUFTLFFBSXBCO0FBRUQsTUFBTSxDQUFOLElBQVksTUFNWDtBQU5ELFdBQVksTUFBTTtJQUVqQiw2Q0FBUyxDQUFBO0lBQ1QsMkNBQVEsQ0FBQTtJQUNSLCtDQUFVLENBQUE7SUFDVixxREFBYSxDQUFBO0FBQ2QsQ0FBQyxFQU5XLE1BQU0sS0FBTixNQUFNLFFBTWpCO0FBeUJELE1BQU0sT0FBTyxTQUFVLFNBQVEsTUFBTSxDQUFDLFNBQXVCO0lBRTVELE1BQU0sQ0FBVSxZQUFZLEdBQUc7UUFDOUIsR0FBRyxFQUFFLENBQUM7UUFDTixnQkFBZ0IsRUFBRSxDQUFDO1FBQ25CLGFBQWEsRUFBRSxDQUFDO0tBQ2hCLENBQUE7SUFDRCxLQUFLLEdBQVU7UUFDZCxLQUFLLEVBQUUsS0FBSztRQUNaLGVBQWUsRUFBRSxLQUFLO0tBQ3RCLENBQUE7SUFDTyxtQkFBbUIsR0FBVyxHQUFHLENBQUM7SUFDbEMsWUFBWSxHQUFXLEdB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
+
+===== js\common\components\DropDownBase.js =====
+import * as Focusable from '/js/common/components/Focusable.js';
+import * as Audio from '/js/common/core/Audio.js';
+import * as Focus from '/js/common/core/Focus.js';
+import { InputName } from '/js/common/core/InputTypes.js';
+import * as preact from '/js/common/lib/preact.js';
+class _DropDownBase extends preact.Component {
+    static defaultProps = {
+        componentName: 'DropDown',
+        items: [],
+        promptText: '',
+        selectedIndex: -1,
+        inputName: InputName.Select,
+        onlyShowInputIconWhenFocused: true,
+    };
+    state = {
+        isMenuOpen: false,
+    };
+    render(props, state) {
+        return preact.h(props.skin, {
+            ...props.extraSkinProps,
+            children: props.children,
+            rootClassName: props.rootClassName,
+            menuClassName: props.menuClassName,
+            promptText: props.promptText,
+            selectedIndex: props.selectedIndex,
+            menuOpen: state.isMenuOpen,
+            disabled: props.disabled == true,
+            modifiers: props.modifiers,
+            inputName: props.inputName,
+            onlyShowInputIconWhenFocused: props.onlyShowInputIconWhenFocused,
+            componentName: props.componentName,
+            outcome: props.outcome,
+            items: props.items,
+            canOpenUpwards: props.canOpenUpwards,
+            showInputBinding: props.showInputBinding,
+            focused: props.focused,
+            onHoverControl: this.onHoverControl,
+            onOpenMenu: this.openMenu,
+            onCloseMenu: this.closeMenu,
+            onCancel: props.onCancel,
+            onGetTooltip: props.onGetTooltip,
+            onSelectChild: this.onSelectChild,
+            decorateLabel: props.decorateLabel,
+        });
+    }
+    handleInput(e) {
+        if (!e.button || !e.button.isPressed())
+            return false;
+        if (!this.props.disabled && e.inputName == this.props.inputName) {
+            this.openMenu();
+            return true;
+        }
+        return false;
+    }
+    componentDidUpdate(oldProps) {
+        let wasFocused = (oldProps.focused || oldProps.hasFocusedDescendant) ?? false;
+        let isFocused = (this.props.focused || this.props.hasFocusedDescendant) ?? false;
+        if (wasFocused && !isFocused && this.state.isMenuOpen) {
+            this.closeMenu();
+        }
+    }
+    openMenu = () => {
+        if (this.props.disabled)
+            return;
+        if (this.props.items.length == 0)
+            return;
+        this.setState({ isMenuOpen: true });
+        this.props.onOpenMenu();
+        Audio.onAction(this, "open");
+    };
+    closeMenu = () => {
+        this.setState({ isMenuOpen: false });
+        this.props.onCloseMenu();
+        Audio.onAction(this, "close");
+    };
+    onSelectChild = (index) => {
+        let item = this.props.items[index];
+        this.closeMenu();
+        Audio.onAction(this, "select");
+        this.props.onChange?.({ selectedItem: item, selectedIndex: index });
+    };
+    onHoverControl = () => {
+        Focus.set(this.props.focusKey, Focus.ChangeReason.Hover);
+    };
+}
+export const DropDownBase = Focusable.decorateEx(_DropDownBase);
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiRHJvcERvd25CYXNlLmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4vLi4vVUlTb3VyY2Uvc3JjL3RzL2NvbW1vbi9jb21wb25lbnRzL0Ryb3BEb3duQmFzZS50c3giXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsT0FBTyxLQUFLLFNBQVMsTUFBTSxvQ0FBb0MsQ0FBQztBQUNoRSxPQUFPLEtBQUssS0FBSyxNQUFNLDBCQUEwQixDQUFDO0FBQ2xELE9BQU8sS0FBSyxLQUFLLE1BQU0sMEJBQTBCLENBQUM7QUFDbEQsT0FBTyxFQUFjLFNBQVMsRUFBRSxNQUFNLCtCQUErQixDQUFDO0FBQ3RFLE9BQU8sS0FBSyxNQUFNLE1BQU0sMEJBQTBCLENBQUM7QUE0RG5ELE1BQU0sYUFBYyxTQUFRLE1BQU0sQ0FBQyxTQUEyQjtJQUU3RCxNQUFNLENBQVUsWUFBWSxHQUFHO1FBQzlCLGFBQWEsRUFBRSxVQUFVO1FBQ3pCLEtBQUssRUFBRSxFQUF5QjtRQUNoQyxVQUFVLEVBQUUsRUFBRTtRQUNkLGFBQWEsRUFBRSxDQUFDLENBQUM7UUFDakIsU0FBUyxFQUFFLFNBQVMsQ0FBQyxNQUFNO1FBQzNCLDRCQUE0QixFQUFFLElBQUk7S0FDbEMsQ0FBQTtJQUVELEtBQUssR0FBVTtRQUNkLFVBQVUsRUFBRSxLQUFLO0tBQ2pCLENBQUE7SUFFRCxNQUFNLENBQUMsS0FBZ0IsRUFBRSxLQUFZO1FBRXBDLE9BQU8sTUFBTSxDQUFDLENBQUMsQ0FBWSxLQUFLLENBQUMsSUFBSyxFQUFFO1lBQ3ZDLEdBQUcsS0FBSyxDQUFDLGNBQWM7WUFFdkIsUUFBUSxFQUFFLEtBQUssQ0FBQyxRQUFRO1lBQ3hCLGFBQWEsRUFBRSxLQUFLLENBQUMsYUFBYTtZQUNsQyxhQUFhLEVBQUUsS0FBSyxDQUFDLGFBQWE7WUFDbEMsVUFBVSxFQUFFLEtBQUssQ0FBQyxVQUFVO1lBQzVCLGFBQWEsRUFBRSxLQUFLLENBQUMsYUFBYTtZQUNsQyxRQUFRLEVBQUUsS0FBSyxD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
+
+===== js\common\components\FDiv.js =====
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import * as Focusable from './Focusable.js';
+class _FDiv extends preact.Component {
+    render(props) {
+        let focused = props.focused || props.hasFocusedDescendant;
+        return (preact.h("div", { className: classNames(props.modifiers, props.rootClassName, { focused }) }, props.children));
+    }
+}
+export const FDiv = Focusable.decorateEx(_FDiv, { focusableIfEmpty: false });
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiRkRpdi5qcyIsInNvdXJjZVJvb3QiOiIiLCJzb3VyY2VzIjpbIi4uLy4uLy4uLy4uLy4uL1VJU291cmNlL3NyYy90cy9jb21tb24vY29tcG9uZW50cy9GRGl2LnRzeCJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQSxPQUFPLEVBQUUsVUFBVSxFQUFFLE1BQU0sOEJBQThCLENBQUM7QUFDMUQsT0FBTyxLQUFLLE1BQU0sTUFBTSwwQkFBMEIsQ0FBQztBQUNuRCxPQUFPLEtBQUssU0FBUyxNQUFNLGdCQUFnQixDQUFDO0FBUTVDLE1BQU0sS0FBTSxTQUFRLE1BQU0sQ0FBQyxTQUFvQjtJQUU5QyxNQUFNLENBQUMsS0FBWTtRQUVsQixJQUFJLE9BQU8sR0FBRyxLQUFLLENBQUMsT0FBTyxJQUFJLEtBQUssQ0FBQyxvQkFBb0IsQ0FBQztRQUUxRCxPQUFPLENBQ04sa0JBQUssU0FBUyxFQUFFLFVBQVUsQ0FBQyxLQUFLLENBQUMsU0FBUyxFQUFFLEtBQUssQ0FBQyxhQUFhLEVBQUUsRUFBRSxPQUFPLEVBQUUsQ0FBQyxJQUMzRSxLQUFLLENBQUMsUUFBUSxDQUNWLENBQ04sQ0FBQztJQUNILENBQUM7Q0FDRDtBQUNELE1BQU0sQ0FBQyxNQUFNLElBQUksR0FBRyxTQUFTLENBQUMsVUFBVSxDQUFDLEtBQUssRUFBRSxFQUFFLGdCQUFnQixFQUFFLEtBQUssRUFBRSxDQUFDLENBQUMifQ==
+
+===== js\common\components\DataGrid.js =====
+import { FDiv } from '/js/common/components/FDiv.js';
+import * as Focusable from '/js/common/components/Focusable.js';
+import { Repeater } from '/js/common/components/Repeater.js';
+import { Policy as ScrollBarPolicy } from '/js/common/components/ScrollBar.js';
+import { SortedDataProvider } from '/js/common/data/SortedDataProvider.js';
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+loadCSS('project/components/DataGrid');
+class _DataGrid extends preact.Component {
+    static defaultProps = {
+        scrollBarPolicy: ScrollBarPolicy.OnDemand,
+    };
+    state = {
+        sortColumnIndex: -1,
+        items: [],
+        columnSortOrders: [],
+    };
+    _sortedDataProvider = new SortedDataProvider();
+    componentWillMount() {
+        this._sortedDataProvider.bindToDataProvider(this.props.dataProvider);
+        this._sortedDataProvider.onChange.add(this.onDataProviderChange);
+        for (let i = 0; i < this.props.columns.length; i++) {
+            let column = this.props.columns[i];
+            if (column.sort) {
+                this.onSelectHeader(i);
+                break;
+            }
+        }
+    }
+    componentWillUnmount() {
+        this._sortedDataProvider.onChange.remove(this.onDataProviderChange);
+        this.onDataProviderChange();
+    }
+    onDataProviderChange = () => {
+        this.setState({ items: this._sortedDataProvider.source.slice() });
+    };
+    componentWillReceiveProps(nextProps) {
+        if (nextProps.dataProvider != this.props.dataProvider) {
+            this._sortedDataProvider.bindToDataProvider(nextProps.dataProvider);
+        }
+    }
+    render(props, state) {
+        return (preact.h("div", { className: classNames('DataGrid_root', props.modifiers, props.rootClassName) },
+            preact.h(FDiv, { rootClassName: 'DataGrid_headers', modifiers: props.headerModifiers, manualFocusKey: props.headerFK }, props.columns.map((item, index) => {
+                let headerProps = item.headerElement.attributes;
+                let columnClassName = props.columns[index].className;
+                if (!headerProps.rootClassName || !headerProps.rootClassName.includes(columnClassName)) {
+                    headerProps.rootClassName = classNames(headerProps.rootClassName, columnClassName);
+                }
+                if (index == 0 && !headerProps.rootClassName.includes('firstElement')) {
+                    headerProps.rootClassName += ' firstElement';
+                }
+                if (index == props.columns.length - 1 && !headerProps.rootClassName.includes('lastElement')) {
+                    headerProps.rootClassName += ' lastElement';
+                }
+                headerProps.index = index;
+                headerProps.onSelect = this.onSelectHeader;
+                if (item.sort && state.sortColumnIndex == index) {
+                    headerProps.sortOrder = state.columnSortOrders[index] || "descending";
+                }
+                else {
+                    headerProps.sortOrder = "none";
+                }
+                headerProps.sort = item.sort != undefined;
+                return item.headerElement;
+            })),
+            preact.h(Repeater, { rootClassName: 'DataGrid_repeater', scrollBarClass: 'DataGrid_scrollbar', modifiers: props.modifiers, items: state.items, itemRenderer: props.itemRenderer, itemRendererProps: { columns: props.columns }, containerClass: props.containerClass, preventResetScrollOnDataChange: props.preventResetScrollOnDataChange })));
+    }
+    onSelectHeader = (index) => {
+        let column = this.props.columns[index];
+        if (column.sort == undefined)
+            return;
+        let sortOrder = this.state.columnSortOrders[index];
+        sortOrder = sortOrder || "descending";
+        if (index != this.state.sortColumnIndex) {
+            sortOrder = "descending";
+        }
+        else {
+            sortOrder = sortOrder == "descending" ? "ascending" : "descending";
+        }
+        this.state.columnSortOrders[index] = sortOrder;
+        this._sortedDataProvider.setCompareFunc(sortOrder == "ascending" ? column.sort.ascending : column.sort.descending);
+        this.setState({ columnSortOrders: this.state.columnSortOrders, sortColumnIndex: index });
+        this.forceUpdate();
+    };
+}
+export const DataGrid = Focusable.decorate(_DataGrid);
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiRGF0YUdyaWQuanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi8uLi9VSVNvdXJjZS9zcmMvdHMvY29tbW9uL2NvbXBvbmVudHMvRGF0YUdyaWQudHN4Il0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE9BQU8sRUFBRSxJQUFJLEVBQUUsTUFBTSwrQkFBK0IsQ0FBQztBQUNyRCxPQUFPLEtBQUssU0FBUyxNQUFNLG9DQUFvQyxDQUFDO0FBQ2hFLE9BQU8sRUFBRSxRQUFRLEVBQUUsTUFBTSxtQ0FBbUMsQ0FBQztBQUM3RCxPQUFPLEVBQUUsTUFBTSxJQUFJLGVBQWUsRUFBRSxNQUFNLG9DQUFvQyxDQUFDO0FBRS9FLE9BQU8sRUFBRSxrQkFBa0IsRUFBRSxNQUFNLHVDQUF1QyxDQUFDO0FBQzNFLE9BQU8sRUFBRSxVQUFVLEVBQUUsTUFBTSw4QkFBOEIsQ0FBQztBQUMxRCxPQUFPLEtBQUssTUFBTSxNQUFNLDBCQUEwQixDQUFDO0FBQ25ELE9BQU8sRUFBRSxPQUFPLEVBQUUsTUFBTSw0QkFBNEIsQ0FBQztBQUVyRCxPQUFPLENBQUMsNkJBQTZCLENBQUMsQ0FBQztBQTZEdkMsTUFBTSxTQUFVLFNBQVEsTUFBTSxDQUFDLFNBQXVCO0lBRXJELE1BQU0sQ0FBVSxZQUFZLEdBQUc7UUFDOUIsZUFBZSxFQUFFLGVBQWUsQ0FBQyxRQUFRO0tBQ3pDLENBQUE7SUFFRCxLQUFLLEdBQVU7UUFDZCxlQUFlLEVBQUUsQ0FBQyxDQUFDO1FBQ25CLEtBQUssRUFBRSxFQUFFO1FBQ1QsZ0JBQWdCLEVBQUUsRUFBRTtLQUNwQixDQUFBO0lBRU8sbUJBQW1CLEdBQTRCLElBQUksa0JBQWtCLEVBQUUsQ0FBQztJQUVoRixrQkFBa0I7UUFFakIsSUFBSSxDQUFDLG1CQUFtQixDQUFDLGtCQUFrQixDQUFDLElBQUksQ0FBQyxLQUFLLENBQUMsWUFBWSxDQUFDLENBQUM7UUFDckUsSUFBSSxDQUFDLG1CQUFtQixDQUFDLFFBQVEsQ0FBQyxHQUFHLENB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
+
+===== js\common\components\DataGridHeader.js =====
+import { ButtonBehaviour } from '/js/common/components/ButtonBehaviour.js';
+import * as Focusable from '/js/common/components/Focusable.js';
+import { Icon } from '/js/common/components/Icon.js';
+import * as Focus from '/js/common/core/Focus.js';
+import { translate } from '/js/common/core/Localisation.js';
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import { loadCSS } from '/js/common/util/CSSUtil.js';
+loadCSS('project/components/DataGridHeader');
+class _DataGridHeader extends preact.Component {
+    render(props, state, context) {
+        let { focused } = props;
+        return (preact.h(ButtonBehaviour, { rootClassName: classNames('DataGridHeader_root', props.rootClassName), modifiers: classNames(props.modifiers, context.theme), focused: focused, onSelect: this.onSelect, onHover: this.onHover },
+            preact.h("div", { className: classNames('DataGridHeader_label', props.modifiers, context.theme) }, props.label == '' ? '' : translate(props.label)),
+            props.sortOrder != "none" && props.sort &&
+                this.getArrowIcon(props.modifiers, props.sortOrder),
+            props.sortOrder == "none" && props.sort &&
+                preact.h("div", { className: 'vBox' },
+                    this.getArrowIcon(props.modifiers + ' noSortOrder', "ascending"),
+                    this.getArrowIcon(props.modifiers + ' noSortOrder', "descending"))));
+    }
+    getArrowIcon(modif, sortOrder) {
+        return (preact.h(Icon, { rootClassName: 'DataGridHeader_icon', modifiers: modif, src: 'img/icons/general/Arrow' + (sortOrder == "descending" ? 'Down' : 'Up') + '.svg' }));
+    }
+    onHover = () => {
+        Focus.set(this.props.focusKey, Focus.ChangeReason.Hover);
+    };
+    onSelect = () => {
+        this.props.onSelect(this.props.index);
+    };
+}
+export const DataGridHeader = Focusable.decorate(_DataGridHeader);
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiRGF0YUdyaWRIZWFkZXIuanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi8uLi9VSVNvdXJjZS9zcmMvdHMvY29tbW9uL2NvbXBvbmVudHMvRGF0YUdyaWRIZWFkZXIudHN4Il0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE9BQU8sRUFBRSxlQUFlLEVBQUUsTUFBTSwwQ0FBMEMsQ0FBQztBQUUzRSxPQUFPLEtBQUssU0FBUyxNQUFNLG9DQUFvQyxDQUFDO0FBQ2hFLE9BQU8sRUFBRSxJQUFJLEVBQUUsTUFBTSwrQkFBK0IsQ0FBQztBQUNyRCxPQUFPLEtBQUssS0FBSyxNQUFNLDBCQUEwQixDQUFDO0FBQ2xELE9BQU8sRUFBRSxTQUFTLEVBQUUsTUFBTSxpQ0FBaUMsQ0FBQztBQUM1RCxPQUFPLEVBQUUsVUFBVSxFQUFFLE1BQU0sOEJBQThCLENBQUM7QUFDMUQsT0FBTyxLQUFLLE1BQU0sTUFBTSwwQkFBMEIsQ0FBQztBQUNuRCxPQUFPLEVBQUUsT0FBTyxFQUFFLE1BQU0sNEJBQTRCLENBQUM7QUFFckQsT0FBTyxDQUFDLG1DQUFtQyxDQUFDLENBQUM7QUFFN0MsTUFBTSxlQUFnQixTQUFRLE1BQU0sQ0FBQyxTQUFvQjtJQUV4RCxNQUFNLENBQUMsS0FBWSxFQUFFLEtBQVMsRUFBRSxPQUFZO1FBRTNDLElBQUksRUFBRSxPQUFPLEVBQUUsR0FBRyxLQUFLLENBQUM7UUFFeEIsT0FBTyxDQUNOLFNBQUMsZUFBZSxJQUNmLGFBQWEsRUFBRSxVQUFVLENBQUMscUJBQXFCLEVBQUUsS0FBSyxDQUFDLGFBQWEsQ0FBQyxFQUNyRSxTQUFTLEVBQUUsVUFBVSxDQUFDLEtBQUssQ0FBQyxTQUFTLEVBQUUsT0FBTyxDQUFDLEtBQUssQ0FBQyxFQUNyRCxPQUFPLEVBQUUsT0FBTyxFQUNoQixRQUFRLEVBQUUsSUFBSSxDQUFDLFFBQVEsRUFDdkIsT0FBTyxFQUFFLElBQUksQ0FBQyxPQUFPO1lBRXJCLGtCQUFLLFNBQVMsRUFBRSxVQUFVLENBQUMsc0JBQXNCLEVBQUUsS0FBSyxDQUFDLFNBQVMsRUFBRSxPQUFPLENBQUMsS0FBSyxDQUFDLElBQ2hGLEtBQUssQ0FBQyxLQUFLLElBQUksRUFBRSxDQUFDLENBQUMsQ0FBQyxFQUFFLENBQUMsQ0FBQyxDQUFDLFNBQVMsQ0FBQyxLQUFLLENBQUMsS0FBSyxDQUFDLENBQzNDO1lBQ0wsS0FBSyxDQUFDLFNBQVMsVUFBd0IsSUFBSSxLQUFLLENBQUMsSUFBSTtnQkFDckQsSUFBSSxDQUFDLFlBQVksQ0FBQyxLQUFLLENBQUMsU0FBUyxFQUFFLEtBQUssQ0FBQyxTQUFTLENBQUM7WUFFbkQsS0FBSyxDQUFDLFNBQVMsVUFBd0IsSUFBSSxLQUFLLENBQUMsSUFBSTtnQkFDckQsa0JBQUssU0FBUyxFQUFDLE1BQU07b0JBQ25CLElBQUksQ0FBQyxZQUFZLENBQUMsS0FBSyxDQUFDLFNBQVMsR0FBRyxjQUFjLGNBQTRCO29CQUM5RSxJQUFJLENBQUMsWUFBWSxDQUFDLEtBQUssQ0FBQyxTQUFTLEdBQUcsY0FBYyxlQUE2QixDQUMzRSxDQUVVLENBQ2xCLENBQUM7SUFDSCxDQUFDO0lBRU8sWUFBWSxDQUFDLEtBQXlCLEVBQUUsU0FBc0M7UUFFckYsT0FBTyxDQUNOLFNBQUMsSUFBSSxJQUNKLGFBQWEsRUFBQyxxQkFBcUIsRUFDbkMsU0FBUyxFQUFFLEtBQUssRUFDaEIsR0FBRyxFQUFFLHlCQUF5QixHQUFHLENBQUMsU0FBUyxnQkFBOEIsQ0FBQyxDQUFDLENBQUMsTUFBTSxDQUFDLENBQUMsQ0FBQyxJQUFJLENBQUMsR0FBRyxNQUFNLEdBQ2xHLENBQ0YsQ0FBQztJQUNILENBQUM7SUFFTyxPQUFPLEdBQUcsR0FBRyxFQUFFO1FBRXRCLEtBQUssQ0FBQyxHQUFHLENBQUMsSUFBSSxDQUFDLEtBQUssQ0FBQyxRQUFRLEVBQUUsS0FBSyxDQUFDLFlBQVksQ0FBQyxLQUFLLENBQUMsQ0FBQztJQUMxRCxDQUFDLENBQUE7SUFFTyxRQUFRLEdBQUcsR0FBRyxFQUFFO1FBRXZCLElBQUksQ0FBQyxLQUFLLENBQUMsUUFBUyxDQUFDLElBQUksQ0FBQyxLQUFLLENBQUMsS0FBTSxDQUFDLENBQUM7SUFDekMsQ0FBQyxDQUFBO0NBQ0Q7QUFFRCxNQUFNLENBQUMsTUFBTSxjQUFjLEdBQUcsU0FBUyxDQUFDLFFBQVEsQ0FBQyxlQUFlLENBQUMsQ0FBQyJ9
+
+===== js\common\components\CheckBoxBase.js =====
+import * as Focusable from '/js/common/components/Focusable.js';
+import * as Focus from '/js/common/core/Focus.js';
+import { InputName } from '/js/common/core/InputTypes.js';
+import * as preact from '/js/common/lib/preact.js';
+class _CheckBoxBase extends preact.Component {
+    static defaultProps = {
+        componentName: 'CheckBox',
+        inputName: InputName.Select,
+    };
+    render(props, state) {
+        return preact.h(props.skin, {
+            label: props.label,
+            toggled: this.props.toggled,
+            tooltip: this.props.tooltip,
+            onToggle: this.onToggle,
+            onHover: this.onHover,
+            disabled: this.props.disabled,
+            focused: this.props.focused,
+            rootClassName: this.props.rootClassName,
+            modifiers: this.props.modifiers,
+            focusBarrier: Focus.Barrier.None,
+            componentName: this.props.componentName,
+            outcome: this.props.outcome,
+            onFocusChanged: this.props.onFocusChanged,
+            inputName: this.props.inputName,
+            showInputBinding: this.props.showInputBinding,
+            showBindingOnFocus: this.props.showBindingOnFocus,
+            globalControlContextID: this.props.globalControlContextID
+        });
+    }
+    onHover = () => {
+        if (this.props.focusable) {
+            Focus.set(this.props.focusKey, Focus.ChangeReason.Hover);
+        }
+    };
+    onToggle = () => {
+        this.props.onToggle?.((this.props.toggled) ? false : true, this.props.userData);
+    };
+}
+export const CheckBoxBase = Focusable.decorate(_CheckBoxBase);
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiQ2hlY2tCb3hCYXNlLmpzIiwic291cmNlUm9vdCI6IiIsInNvdXJjZXMiOlsiLi4vLi4vLi4vLi4vLi4vVUlTb3VyY2Uvc3JjL3RzL2NvbW1vbi9jb21wb25lbnRzL0NoZWNrQm94QmFzZS50c3giXSwibmFtZXMiOltdLCJtYXBwaW5ncyI6IkFBQUEsT0FBTyxLQUFLLFNBQVMsTUFBTSxvQ0FBb0MsQ0FBQztBQUNoRSxPQUFPLEtBQUssS0FBSyxNQUFNLDBCQUEwQixDQUFDO0FBQ2xELE9BQU8sRUFBYyxTQUFTLEVBQUUsTUFBTSwrQkFBK0IsQ0FBQztBQUN0RSxPQUFPLEtBQUssTUFBTSxNQUFNLDBCQUEwQixDQUFDO0FBOENuRCxNQUFNLGFBQWMsU0FBUSxNQUFNLENBQUMsU0FBd0I7SUFFMUQsTUFBTSxDQUFVLFlBQVksR0FBRztRQUM5QixhQUFhLEVBQUUsVUFBVTtRQUN6QixTQUFTLEVBQUUsU0FBUyxDQUFDLE1BQU07S0FDM0IsQ0FBQTtJQUVELE1BQU0sQ0FBQyxLQUFnQixFQUFFLEtBQVM7UUFFakMsT0FBTyxNQUFNLENBQUMsQ0FBQyxDQUNkLEtBQUssQ0FBQyxJQUFJLEVBQUU7WUFDWixLQUFLLEVBQUUsS0FBSyxDQUFDLEtBQUs7WUFDbEIsT0FBTyxFQUFFLElBQUksQ0FBQyxLQUFLLENBQUMsT0FBTztZQUMzQixPQUFPLEVBQUUsSUFBSSxDQUFDLEtBQUssQ0FBQyxPQUFPO1lBQzNCLFFBQVEsRUFBRSxJQUFJLENBQUMsUUFBUTtZQUN2QixPQUFPLEVBQUUsSUFBSSxDQUFDLE9BQU87WUFDckIsUUFBUSxFQUFFLElBQUksQ0FBQyxLQUFLLENBQUMsUUFBUTtZQUM3QixPQUFPLEVBQUUsSUFBSSxDQUFDLEtBQUssQ0FBQyxPQUFPO1lBQzNCLGFBQWEsRUFBRSxJQUFJLENBQUMsS0FBSyxDQUFDLGFBQWE7WUFDdkMsU0FBUyxFQUFFLElBQUksQ0FBQyxLQUFLLENBQUMsU0FBUztZQUMvQixZQUFZLEVBQUUsS0FBSyxDQUFDLE9BQU8sQ0FBQyxJQUFJO1lBQ2hDLGFBQWEsRUFBRSxJQUFJLENBQUMsS0FBSyxDQUFDLGFBQWE7WUFDdkMsT0FBTyxFQUFFLElBQUksQ0FBQyxLQUFLLENBQUMsT0FBTztZQUMzQixjQUFjLEVBQUUsSUFBSSxDQUFDLEtBQUssQ0FBQyxjQUFjO1lBQ3pDLFNBQVMsRUFBRSxJQUFJLENBQUMsS0FBSyxDQUFDLFNBQVM7WUFDL0IsZ0JBQWdCLEVBQUUsSUFBSSxDQUFDLEtBQUssQ0FBQyxnQkFBZ0I7WUFDN0Msa0JBQWtCLEVBQUUsSUFBSSxDQUFDLEtBQUssQ0FBQyxrQkFBa0I7WUFDakQsc0JBQXNCLEVBQUUsSUFBSSxDQUFDLEtBQUssQ0FBQyxzQkFBc0I7U0FDekQsQ0FBQyxDQUFBO0lBQ0gsQ0FBQztJQUVELE9BQU8sR0FBRyxHQUFHLEVBQUU7UUFFZCxJQUFJLElBQUksQ0FBQyxLQUFLLENBQUMsU0FBUyxFQUFFLENBQUM7WUFDMUIsS0FBSyxDQUFDLEdBQUcsQ0FBQyxJQUFJLENBQUMsS0FBSyxDQUFDLFFBQVEsRUFBRSxLQUFLLENBQUMsWUFBWSxDQUFDLEtBQUssQ0FBQyxDQUFDO1FBQzFELENBQUM7SUFDRixDQUFDLENBQUE7SUFFRCxRQUFRLEdBQUcsR0FBRyxFQUFFO1FBRWYsSUFBSSxDQUFDLEtBQUssQ0FBQyxRQUFRLEVBQUUsQ0FBQyxDQUFDLElBQUksQ0FBQyxLQUFLLENBQUMsT0FBTyxDQUFDLENBQUMsQ0FBQyxDQUFDLEtBQUssQ0FBQyxDQUFDLENBQUMsSUFBSSxFQUFFLElBQUksQ0FBQyxLQUFLLENBQUMsUUFBUSxDQUFDLENBQUE7SUFDaEYsQ0FBQyxDQUFBOztBQUVGLE1BQU0sQ0FBQyxNQUFNLFlBQVksR0FBRyxTQUFTLENBQUMsUUFBUSxDQUFDLGFBQWEsQ0FBQyxDQUFDIn0=
+
+===== js\common\components\MouseDiv.js =====
+import { classNames } from '/js/common/lib/classnames.js';
+import * as preact from '/js/common/lib/preact.js';
+import { InputRepeater } from '/js/common/util/InputRepeater.js';
+export class MouseDiv extends preact.Component {
+    _inputRepeater;
+    componentDidMount() {
+        this.initRepeatHelper(this.props.repeatStages);
+    }
+    componentWillUnmount() {
+        document.removeEventListener('mouseup', this.onMouseUp);
+        this._inputRepeater?.end();
+    }
+    componentWillReceiveProps(newProps) {
+        if (newProps.repeatStages != this.props.repeatStages) {
+            this.initRepeatHelper(newProps.repeatStages);
+        }
+    }
+    render(props, state) {
+        const { rootClassName, modifiers, onMouseDownRepeat, onMouseDown, ...rest } = props;
+        return preact.h("div", { className: classNames(rootClassName, modifiers), onMouseDown: this.onMouseDown, onMouseOver: this.onMouseOver, onMouseOut: this.onMouseOut, ...rest }, props.children);
+    }
+    onMouseOver = () => {
+        this.props.onOver?.(true);
+    };
+    onMouseOut = () => {
+        this.props.onOver?.(false);
+    };
+    initRepeatHelper(repeatStages) {
+        if (this._inputRepeater) {
+            this._inputRepeater.end();
+            this._inputRepeater = undefined;
+        }
+        this._inputRepeater = new InputRepeater(this.onRepeat, repeatStages);
+    }
+    onMouseDown = (e) => {
+        this.props.onMouseDown?.(e);
+        this.setState({ mouseEvent: e });
+        this._inputRepeater?.begin();
+        document.addEventListener('mouseup', this.onMouseUp);
+    };
+    onMouseUp = () => {
+        this._inputRepeater?.end();
+        this.setState({ mouseEvent: undefined });
+        document.removeEventListener('mouseup', this.onMouseUp);
+    };
+    onRepeat = () => {
+        this.props.onMouseDownRepeat(this.state.mouseEvent);
+    };
+}
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJmaWxlIjoiTW91c2VEaXYuanMiLCJzb3VyY2VSb290IjoiIiwic291cmNlcyI6WyIuLi8uLi8uLi8uLi8uLi9VSVNvdXJjZS9zcmMvdHMvY29tbW9uL2NvbXBvbmVudHMvTW91c2VEaXYudHN4Il0sIm5hbWVzIjpbXSwibWFwcGluZ3MiOiJBQUFBLE9BQU8sRUFBRSxVQUFVLEVBQUUsTUFBTSw4QkFBOEIsQ0FBQztBQUMxRCxPQUFPLEtBQUssTUFBTSxNQUFNLDBCQUEwQixDQUFDO0FBQ25ELE9BQU8sRUFBRSxhQUFhLEVBQXdCLE1BQU0sa0NBQWtDLENBQUM7QUF5QnZGLE1BQU0sT0FBTyxRQUFTLFNBQVEsTUFBTSxDQUFDLFNBQXVCO0lBRW5ELGNBQWMsQ0FBaUI7SUFFdkMsaUJBQWlCO1FBRWhCLElBQUksQ0FBQyxnQkFBZ0IsQ0FBQyxJQUFJLENBQUMsS0FBSyxDQUFDLFlBQVksQ0FBQyxDQUFDO0lBQ2hELENBQUM7SUFFRCxvQkFBb0I7UUFFbkIsUUFBUSxDQUFDLG1CQUFtQixDQUFDLFNBQVMsRUFBRSxJQUFJLENBQUMsU0FBUyxDQUFDLENBQUM7UUFDeEQsSUFBSSxDQUFDLGNBQWMsRUFBRSxHQUFHLEVBQUUsQ0FBQztJQUM1QixDQUFDO0lBRUQseUJBQXlCLENBQUMsUUFBZTtRQUV4QyxJQUFJLFFBQVEsQ0FBQyxZQUFZLElBQUksSUFBSSxDQUFDLEtBQUssQ0FBQyxZQUFZLEVBQUUsQ0FBQztZQUN0RCxJQUFJLENBQUMsZ0JBQWdCLENBQUMsUUFBUSxDQUFDLFlBQVksQ0FBQyxDQUFDO1FBQzlDLENBQUM7SUFDRixDQUFDO0lBRUQsTUFBTSxDQUFDLEtBQVksRUFBRSxLQUFZO1FBRWhDLE1BQU0sRUFBRSxhQUFhLEVBQUUsU0FBUyxFQUFFLGlCQUFpQixFQUFFLFdBQVcsRUFBRSxHQUFHLElBQUksRUFBRSxHQUFHLEtBQUssQ0FBQztRQUVwRixPQUFPLGtCQUNOLFNBQVMsRUFBRSxVQUFVLENBQUMsYUFBYSxFQUFFLFNBQVMsQ0FBQyxFQUMvQyxXQUFXLEVBQUUsSUFBSSxDQUFDLFdBQVcsRUFDN0IsV0FBVyxFQUFFLElBQUksQ0FBQyxXQUFXLEVBQzdCLFVBQVUsRUFBRSxJQUFJLENBQUMsVUFBVSxLQUN2QixJQUFJLElBRVAsS0FBSyxDQUFDLFFBQVEsQ0FDVixDQUFBO0lBQ1AsQ0FBQztJQUVPLFdBQVcsR0FBRyxHQUFHLEVBQUU7UUFFMUIsSUFBSSxDQUFDLEtBQUssQ0FBQyxNQUFNLEVBQUUsQ0FBQyxJQUFJLENBQUMsQ0FBQztJQUMzQixDQUFDLENBQUE7SUFFTyxVQUFVLEdBQUcsR0FBRyxFQUFFO1FBRXpCLElBQUksQ0FBQyxLQUFLLENBQUMsTUFBTSxFQUFFLENBQUMsS0FBSyxDQUFDLENBQUM7SUFDNUIsQ0FBQyxDQUFBO0lBRU8sZ0JBQWdCLENBQUMsWUFBMkI7UUFFbkQsSUFBSSxJQUFJLENBQUMsY0FBYyxFQUFFLENBQUM7WUFDekIsSUFBSSxDQUFDLGNBQWMsQ0FBQyxHQUFHLEVBQUUsQ0FBQztZQUMxQixJQUFJLENBQUMsY0FBYyxHQUFHLFNBQVMsQ0FBQztRQUNqQyxDQUFDO1FBQ0QsSUFBSSxDQUFDLGNBQWMsR0FBRyxJQUFJLGFBQWEsQ0FBQyxJQUFJLENBQUMsUUFBUSxFQUFFLFlBQVksQ0FBQyxDQUFDO0lBQ3RFLENBQUM7SUFFTyxXQUFXLEdBQUcsQ0FBQyxDQUFhLEVBQUUsRUFBRTtRQUV2QyxJQUFJLENBQUMsS0FBSyxDQUFDLFdBQVcsRUFBRSxDQUFDLENBQUMsQ0FBQyxDQUFDO1FBQzVCLElBQUksQ0FBQyxRQUFRLENBQUMsRUFBRSxVQUFVLEVBQUUsQ0FBQyxFQUFFLENBQUMsQ0FBQztRQUNqQyxJQUFJLENBQUMsY0FBYyxFQUFFLEtBQUssRUFBRSxDQUFDO1FBQzdCLFFBQVEsQ0FBQyxnQkFBZ0IsQ0FBQyxTQUFTLEVBQUUsSUFBSSxDQUFDLFNBQVMsQ0FBQyxDQUFDO0lBQ3RELENBQUMsQ0FBQTtJQUVPLFNBQVMsR0FBRyxHQUFHLEVBQUU7UUFFeEIsSUFBSSxDQUFDLGNBQWMsRUFBRSxHQUFHLEVBQUUsQ0FBQztRQUMzQixJQUFJLENBQUMsUUFBUSxDQUFDLEVBQUUsVUFBVSxFQUFFLFNBQVMsRUFBRSxDQUFDLENBQUM7UUFDekMsUUFBUSxDQUFDLG1CQUFtQixDQUFDLFNBQVMsRUFBRSxJQUFJLENBQUMsU0FBUyxDQUFDLENBQUM7SUFDekQsQ0FBQyxDQUFBO0lBRU8sUUFBUSxHQUFHLEdBQUcsRUFBRTtRQUV2QixJQUFJLENBQUMsS0FBSyxDQUFDLGlCQUFpQixDQUFDLElBQUksQ0FBQyxLQUFLLENBQUMsVUFBVSxDQUFDLENBQUM7SUFDckQsQ0FBQyxDQUFBO0NBQ0QifQ==
